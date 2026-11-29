@@ -31,7 +31,9 @@ interface PortalHeaderProps {
   unreadCount: number;
   notifOpen: boolean;
   onToggleNotif: () => void;
+  onCloseNotif?: () => void;
   onMarkNotificationRead: (args: { id?: string }) => void;
+  onMarkAllNotificationsRead?: () => void;
   theme: string;
   onToggleTheme: () => void;
   onLogout: () => void;
@@ -49,7 +51,9 @@ export function PortalHeader({
   unreadCount,
   notifOpen,
   onToggleNotif,
+  onCloseNotif,
   onMarkNotificationRead,
+  onMarkAllNotificationsRead,
   theme,
   onToggleTheme,
   onLogout,
@@ -167,7 +171,10 @@ export function PortalHeader({
           unreadCount={unreadCount}
           isOpen={notifOpen}
           onToggle={onToggleNotif}
+          onClose={onCloseNotif}
           onMarkRead={onMarkNotificationRead}
+          onMarkAllRead={onMarkAllNotificationsRead}
+          portal={portal}
         />
 
         {/* Theme Toggle */}
