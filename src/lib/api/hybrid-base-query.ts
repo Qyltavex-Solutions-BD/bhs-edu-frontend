@@ -27,7 +27,7 @@ const apiBaseUrl = env.NEXT_PUBLIC_API_URL;
 
 function resolveAppRole(roles: string[] = []): AppRole | undefined {
   if (roles.includes('ADMIN')) return 'SUPER_ADMIN';
-  return (['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'PARENT', 'STUDENT'] as const).find(
+  return (['ACCOUNTANT', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'PARENT', 'STUDENT'] as const).find(
     (candidate) => roles.includes(candidate)
   );
 }
@@ -164,7 +164,7 @@ export const hybridBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async
     request.url.startsWith(path)
   );
 
-  const requireLiveApi = /^\/(?:notices|auth|academic|staff|attendance|admin|users|audit-logs|finance|examination|institution|digital-education)(?:[/?]|$)/.test(request.url);
+  const requireLiveApi = /^\/(?:notifications|notices|auth|academic|staff|attendance|admin|users|audit-logs|finance|examination|institution|digital-education)(?:[/?]|$)/.test(request.url);
 
   if (!requireLiveApi && (useMockApi || request.url === '/bootstrap')) {
     const mockResult = await handleMockRequest(request.url, method, request.body);
