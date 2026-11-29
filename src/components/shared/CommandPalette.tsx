@@ -28,6 +28,11 @@ const COMMANDS: CommandItem[] = [
   { labelBn: 'ক্লাস রুটিন বিল্ডার', labelEn: 'Class Routine Builder', groupBn: 'অ্যাডমিন', groupEn: 'Admin', to: '/admin/academic/class-routines' },
   { labelBn: 'শিক্ষক পোর্টাল', labelEn: 'Teacher Portal', groupBn: 'পোর্টাল', groupEn: 'Portals', to: '/teacher/dashboard' },
   { labelBn: 'অভিভাবক পোর্টাল', labelEn: 'Parent Portal', groupBn: 'পোর্টাল', groupEn: 'Portals', to: '/parent/dashboard' },
+  { labelBn: 'অ্যাডমিন নোটিফিকেশন কেন্দ্র', labelEn: 'Admin Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/admin/notifications' },
+  { labelBn: 'অ্যাকাউন্ট্যান্ট নোটিফিকেশন', labelEn: 'Accountant Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/accountant/notifications' },
+  { labelBn: 'শিক্ষক নোটিফিকেশন', labelEn: 'Teacher Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/teacher/notifications' },
+  { labelBn: 'অভিভাবক নোটিফিকেশন', labelEn: 'Parent Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/parent/notifications' },
+  { labelBn: 'শিক্ষার্থী নোটিফিকেশন', labelEn: 'Student Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/student/notifications' },
   { labelBn: 'পোর্টাল লগইন', labelEn: 'Portal Login', groupBn: 'পোর্টাল', groupEn: 'Portals', to: '/login' },
 ];
 
