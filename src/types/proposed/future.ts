@@ -137,18 +137,49 @@ export interface RfidScanEvent {
   isKnownCard: boolean;
 }
 
-// BACKEND-PENDING: Notification records
+export type NotificationCategory =
+  | 'NOTICE'
+  | 'EVENT'
+  | 'ADMISSION'
+  | 'ATTENDANCE'
+  | 'EXAM'
+  | 'RESULT'
+  | 'FINANCE'
+  | 'PAYROLL'
+  | 'CERTIFICATE'
+  | 'ACADEMIC'
+  | 'SYSTEM'
+  | 'RESULT_PUBLISHED'
+  | 'ATTENDANCE_SMS'
+  | 'MARKS_DEADLINE';
+
+export type NotificationPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+
 export interface AppNotification {
   id: string;
-  type: 'NOTICE' | 'RESULT_PUBLISHED' | 'ATTENDANCE_SMS' | 'MARKS_DEADLINE' | 'ADMISSION';
+  notificationId?: string;
+  type: NotificationCategory;
+  priority?: NotificationPriority;
+  title?: string;
+  message?: string;
   titleBn: string;
   titleEn: string;
   bodyBn: string;
   bodyEn: string;
   createdAt: string;
   isRead: boolean;
+  readAt?: string | null;
   targetRoles: string[];
-  link?: string;
+  link?: string | null;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface NotificationPreference {
+  userId?: string;
+  inAppEnabled: boolean;
+  soundEnabled: boolean;
+  mutedTypes: NotificationCategory[];
+  updatedAt?: string;
 }
 
 // BACKEND-PENDING: Fees & Finance contracts
