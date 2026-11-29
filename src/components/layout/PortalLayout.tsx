@@ -9,7 +9,14 @@ import {
   type AppRole,
 } from '@/src/store/slices/authSlice';
 import { setCommandPaletteOpen, toggleSidebar, toggleTheme } from '@/src/store/slices/uiSlice';
+import { env } from '@/src/lib/env';
 import { useGetBootstrapQuery, useMarkNotificationReadMutation } from '@/src/store/api';
+import {
+  NotificationSocketProvider,
+  useGetMyNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkAllNotificationsReadMutation,
+} from '@/src/features/notifications';
 import { useLogoutUserMutation } from '@/src/features/auth/api/auth.api';
 import { Button, Modal } from '@/src/components/ui/primitives';
 import {
@@ -30,8 +37,21 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
   const pathname = usePathname();
   const auth = useAppSelector((s) => s.auth);
   const { sidebarCollapsed, theme, enableFutureModules, enableStudentPortal } = useAppSelector((s) => s.ui);
-  const { data: db } = useGetBootstrapQuery();
+  const canQueryLiveNotifs =
+    !env.NEXT_PUBLIC_USE_MOCK_API &&
+    Boolean(auth.isHydrated && auth.isAuthenticated && auth.accessToken);
+  const { data: db } = useGetBootstrapQuery(undefined, {
+    skip: !env.NEXT_PUBLIC_USE_MOCK_API,
+  });
+  const { data: liveNotifs } = useGetMyNotificationsQuery(
+    { page: 1, limit: 15 },
+    { skip: !canQueryLiveNotifs },
+  );
+  const { data: liveUnread } = useGetUnreadCountQuery(undefined, {
+    skip: !canQueryLiveNotifs,
+  });
   const [markRead] = useMarkNotificationReadMutation();
+  const [markAllRead] = useMarkAllNotificationsReadMutation();
   const [logoutApi] = useLogoutUserMutation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -56,12 +76,17 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
   );
 
   const roleNotifications = useMemo(() => {
+    if (!env.NEXT_PUBLIC_USE_MOCK_API) {
+      return liveNotifs?.items ?? [];
+    }
     const list = db?.notifications ?? [];
     if (!auth.role) return list;
     return list.filter((n) => n.targetRoles.includes(auth.role!));
-  }, [db?.notifications, auth.role]);
+  }, [liveNotifs?.items, db?.notifications, auth.role]);
 
-  const unreadCount = roleNotifications.filter((n) => !n.isRead).length;
+  const unreadCount = !env.NEXT_PUBLIC_USE_MOCK_API
+    ? (liveUnread?.unreadCount ?? liveNotifs?.unreadCount ?? 0)
+    : roleNotifications.filter((n) => !n.isRead).length;
 
   const isDashboardRoot = useMemo(() => {
     return (
@@ -167,11 +192,21 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
           unreadCount={unreadCount}
           notifOpen={notifOpen}
           onToggleNotif={() => setNotifOpen((v) => !v)}
-          onMarkNotificationRead={(args) => markRead(args)}
+          onCloseNotif={() => setNotifOpen(false)}
+          onMarkNotificationRead={(args) => {
+            if (args.id) {
+              void markRead(args);
+            } else {
+              void markAllRead();
+            }
+          }}
+          onMarkAllNotificationsRead={() => void markAllRead()}
           theme={theme}
           onToggleTheme={() => dispatch(toggleTheme())}
           onLogout={handleLogout}
         />
+
+        <NotificationSocketProvider />
 
         {/* Page Viewport */}
         <main className="flex-1 px-4 sm:px-6 pt-4 sm:pt-5 pb-6 w-full space-y-6">

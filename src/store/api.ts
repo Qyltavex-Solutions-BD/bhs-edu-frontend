@@ -10,7 +10,15 @@ export { useGetBootstrapQuery } from '@/src/features/bootstrap/api/bootstrap.api
 export { useSearchPublicResultMutation } from '@/src/features/results/api/public-results.api';
 export { useCreateNoticeMutation } from '@/src/features/notices/api/notices.api';
 export { useUpdateSchoolProfileMutation } from '@/src/features/institution/api/institution.api';
-export { useMarkNotificationReadMutation } from '@/src/features/notifications/api/notifications.api';
+export {
+  useGetMyNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkNotificationReadMutation,
+  useMarkAllNotificationsReadMutation,
+  useDeleteNotificationMutation,
+  useGetNotificationPreferencesQuery,
+  useUpdateNotificationPreferencesMutation,
+} from '@/src/features/notifications/api/notifications.api';
 export {
   useGetUsersQuery,
   useGetUserByIdQuery,

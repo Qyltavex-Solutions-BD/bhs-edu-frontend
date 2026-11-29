@@ -2,7 +2,8 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import * as XLSX from 'xlsx';
+import { readSheet } from 'read-excel-file/browser';
+import writeXlsxFile, { type SheetData } from 'write-excel-file/browser';
 import {
   AlertCircle,
   CheckCircle2,
@@ -103,12 +104,59 @@ function formatCellValue(val: unknown): string {
 
 function parseExcelDate(val: unknown): string {
   if (typeof val === 'number' && val > 10000 && val < 80000) {
-    const parsed = XLSX.SSF.parse_date_code(val);
-    if (parsed) {
-      return `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
+    // Excel serial date epoch starts at 1899-12-30 (accounting for the 1900 leap-year bug)
+    const utcMs = Math.round((val - 25569) * 86400 * 1000);
+    const date = new Date(utcMs);
+    if (!Number.isNaN(date.getTime())) {
+      return date.toISOString().slice(0, 10);
     }
   }
   return formatCellValue(val);
+}
+
+function parseCsvRows(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(cell);
+      if (row.some((c) => c.trim() !== '')) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  if (row.some((c) => c.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+function toSheetData(records: Record<string, string>[]): { data: SheetData; headers: string[] } {
+  const headers = Object.keys(records[0] ?? {});
+  const data: SheetData = [
+    headers.map((h) => ({ value: h, fontWeight: 'bold' as const })),
+    ...records.map((rec) => headers.map((h) => ({ value: rec[h] ?? '' }))),
+  ];
+  return { data, headers };
 }
 
 function isValidGender(val: string): boolean {
@@ -238,7 +286,7 @@ export function StudentImporter({ yearId }: { yearId: string }) {
     });
   }, [validatedRows, filterTab, search]);
 
-  const handleDownloadDemo = () => {
+  const handleDownloadDemo = async () => {
     const firstClass = classes[0];
     const firstSection = firstClass
       ? sections.find((s) => s.classId === firstClass.id) ?? sections[0]
@@ -395,34 +443,47 @@ export function StudentImporter({ yearId }: { yearId: string }) {
       { 'কলাম (Header)': 'previousSchoolName, previousSchoolEiin, previousClass, previousGpa, prevExamPassingYear, prevExamRoll, transferCertificateNo', 'বিবরণ ও উদাহরণ': 'পূর্ববর্তী বিদ্যালয় ও পরীক্ষার রেকর্ড (ঐচ্ছিক)' },
     ];
 
-    const wb = XLSX.utils.book_new();
-    const wsData = XLSX.utils.json_to_sheet(demoRows);
-    wsData['!cols'] = Object.keys(demoRows[0]).map((k) => ({
-      wch: Math.max(k.length + 4, 18),
-    }));
-    XLSX.utils.book_append_sheet(wb, wsData, 'শিক্ষার্থী_তথ্য');
+    const dataSheet = toSheetData(demoRows);
+    const guideSheet = toSheetData(guideRows);
 
-    const wsGuide = XLSX.utils.json_to_sheet(guideRows);
-    wsGuide['!cols'] = [{ wch: 42 }, { wch: 76 }];
-    XLSX.utils.book_append_sheet(wb, wsGuide, 'নির্দেশিকা');
-
-    XLSX.writeFile(wb, 'bhs-student-import-demo.xlsx');
+    await writeXlsxFile([
+      {
+        sheet: 'শিক্ষার্থী_তথ্য',
+        data: dataSheet.data,
+        columns: dataSheet.headers.map((k) => ({ width: Math.max(k.length + 4, 18) })),
+      },
+      {
+        sheet: 'নির্দেশিকা',
+        data: guideSheet.data,
+        columns: [{ width: 42 }, { width: 76 }],
+      },
+    ]).toFile('bhs-student-import-demo.xlsx');
     toast.success('পূর্ণাঙ্গ অ্যাডমিশন ডেমো এক্সেল ফাইল ডাউনলোড হয়েছে।');
   };
 
   const handleFile = async (file: File) => {
     try {
-      const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
-      const firstSheetName = workbook.SheetNames[0];
-      if (!firstSheetName) {
+      const isCsv = file.name.toLowerCase().endsWith('.csv');
+      const rawRows: unknown[][] = isCsv
+        ? parseCsvRows(await file.text())
+        : await readSheet(file);
+
+      if (!rawRows.length) {
         toast.error('ফাইলে কোনো ডাটা শিট পাওয়া যায়নি।');
         return;
       }
-      const sheet = workbook.Sheets[firstSheetName];
-      const rawJson = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-        defval: '',
-      });
+
+      const [headerRow, ...dataRows] = rawRows;
+      const headers = (headerRow ?? []).map((h) => String(h ?? '').trim());
+      const rawJson: Record<string, unknown>[] = dataRows
+        .filter((row) => row.some((cell) => cell !== null && cell !== undefined && String(cell).trim() !== ''))
+        .map((row) => {
+          const obj: Record<string, unknown> = {};
+          headers.forEach((header, idx) => {
+            if (header) obj[header] = row[idx] ?? '';
+          });
+          return obj;
+        });
 
       if (!rawJson.length) {
         toast.error('ফাইলে কোনো শিক্ষার্থীর সারি পাওয়া যায়নি।');
