@@ -169,6 +169,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     labelEn: 'COMMUNICATION',
     items: [
       { to: '/admin/notices', labelBn: 'নোটিশ ও ইভেন্ট', labelEn: 'Notices & Circulars', icon: MessageSquare },
+      { to: '/admin/notifications', labelBn: 'নোটিফিকেশন কেন্দ্র', labelEn: 'Notifications', icon: Bell },
       { to: '/admin/website/home', labelBn: 'ওয়েবসাইট CMS', labelEn: 'Website CMS', icon: Globe },
     ],
   },
@@ -232,6 +233,7 @@ export const ACCOUNTANT_NAV_GROUPS: NavGroup[] = [
     labelEn: 'GENERAL',
     items: [
       { to: '/accountant/notices', labelBn: 'নোটিশ', labelEn: 'Notices', icon: MessageSquare },
+      { to: '/accountant/notifications', labelBn: 'নোটিফিকেশন', labelEn: 'Notifications', icon: Bell },
       { to: '/accountant/profile', labelBn: 'আমার প্রোফাইল', labelEn: 'My Profile', icon: Settings },
     ],
   },
@@ -261,7 +263,8 @@ export const PARENT_NAV: NavEntry[] = [
   { to: '/parent/examinations', labelBn: 'পরীক্ষার সূচি', labelEn: 'Examinations', icon: FileSpreadsheet },
   { to: '/parent/sms-history', labelBn: 'SMS ইতিহাস', labelEn: 'SMS History', icon: MessageSquare },
   { to: '/parent/academic-resources', labelBn: 'শিক্ষা রিসোর্স', labelEn: 'Resources', icon: MonitorPlay },
-  { to: '/parent/notices', labelBn: 'নোটিশ', labelEn: 'Notices', icon: Bell },
+  { to: '/parent/notices', labelBn: 'নোটিশ', labelEn: 'Notices', icon: MessageSquare },
+  { to: '/parent/notifications', labelBn: 'নোটিফিকেশন', labelEn: 'Notifications', icon: Bell },
   { to: '/parent/profile', labelBn: 'প্রোফাইল', labelEn: 'Profile', icon: Settings },
 ];
 
@@ -275,6 +278,7 @@ export const STUDENT_NAV: NavEntry[] = [
   { to: '/student/academic-resources', labelBn: 'শিক্ষা রিসোর্স', labelEn: 'Resources', icon: MonitorPlay },
   { to: '/student/library', labelBn: 'গ্রন্থাগার', labelEn: 'Library', icon: BookOpen },
   { to: '/student/notices', labelBn: 'নোটিশ', labelEn: 'Notices', icon: MessageSquare },
+  { to: '/student/notifications', labelBn: 'নোটিফিকেশন', labelEn: 'Notifications', icon: Bell },
   { to: '/student/profile', labelBn: 'প্রোফাইল', labelEn: 'Profile', icon: Settings },
 ];
 
@@ -427,6 +431,19 @@ export function getCurrentNavContext(
             }
           }
         }
+        if (item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`)) {
+          return {
+            groupLabel: group.labelBn,
+            parentLabel: item.labelBn,
+            parentTo: item.to,
+            pageTitle: item.labelBn,
+          };
+        }
+      }
+    }
+  } else if (portal === 'accountant') {
+    for (const group of ACCOUNTANT_NAV_GROUPS) {
+      for (const item of group.items) {
         if (item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`)) {
           return {
             groupLabel: group.labelBn,
