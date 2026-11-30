@@ -117,10 +117,27 @@ export function NotificationSocketProvider() {
       );
     });
 
-    socket.on('notification:new', (payload: RawBackendNotification & { unreadCount?: number }) => {
-      const item = normalizeNotificationItem(payload);
-      const serverUnread =
-        typeof payload?.unreadCount === 'number' ? Math.max(0, payload.unreadCount) : undefined;
+    socket.on(
+      'notification:new',
+      (
+        payload:
+          | { notification?: RawBackendNotification; unreadCount?: number }
+          | (RawBackendNotification & {
+              notification?: RawBackendNotification;
+              unreadCount?: number;
+            }),
+      ) => {
+        const rawItem =
+          payload &&
+          typeof payload === 'object' &&
+          'notification' in payload &&
+          payload.notification
+            ? payload.notification
+            : (payload as RawBackendNotification);
+        if (!rawItem?.id) return;
+        const item = normalizeNotificationItem(rawItem);
+        const serverUnread =
+          typeof payload?.unreadCount === 'number' ? Math.max(0, payload.unreadCount) : undefined;
 
       dispatch(
         notificationsApi.util.updateQueryData(
