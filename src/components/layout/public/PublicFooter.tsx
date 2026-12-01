@@ -4,13 +4,23 @@ import React from 'react';
 import Link from 'next/link';
 import { MapPin, Phone, Mail, ExternalLink } from 'lucide-react';
 import { SchoolEmblem } from '@/src/components/shared/Feedback';
-import type { SchoolProfile } from '@/src/types/entities';
+import type { ContactInformation, QuickLink, SchoolProfile } from '@/src/types/entities';
 
 interface PublicFooterProps {
   school?: SchoolProfile;
+  contactInfo?: ContactInformation;
+  quickLinks?: QuickLink[];
 }
 
-export function PublicFooter({ school, }: PublicFooterProps) {
+export function PublicFooter({ school, contactInfo, quickLinks }: PublicFooterProps) {
+  const activeQuickLinks = (quickLinks ?? [])
+    .filter((q) => q.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .slice(0, 6);
+  const address = contactInfo?.address || school?.address || 'ডাকঘর: ভোজেশ্বর, উপজেলা: নড়িয়া, জেলা: শরীয়তপুর।';
+  const phone = contactInfo?.phone || school?.phone || '+880 1711-200201';
+  const email = contactInfo?.email || school?.email || 'info@bhs.edu.bd';
+
   return (
     <footer className="bg-surface border-t-2 border-t-primary/25 mt-16 no-print">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -22,13 +32,13 @@ export function PublicFooter({ school, }: PublicFooterProps) {
                 {school?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
               </h2>
               <p className="text-sm text-muted-foreground tabular-nums">
-                {'স্থাপিত: ১৯৭৮ খ্রি. · EIIN: ১১৩৫৮৭ · BHS'}
+                {`স্থাপিত: ${school?.establishedYear ?? 1978} খ্রি. · EIIN: ${school?.eiin ?? '113587'} · ${school?.schoolCode ?? 'BHS'}`}
               </p>
             </div>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
             “{school?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}” —{' '}
-            {'শরীয়তপুর জেলার নড়িয়া উপজেলার ভোজেশ্বরের ঐতিহ্যবাহী মাধ্যমিক শিক্ষা প্রতিষ্ঠান (৬ষ্ঠ–১০ম শ্রেণি)।'}
+            {school?.description ?? 'শরীয়তপুর জেলার নড়িয়া উপজেলার ভোজেশ্বরের ঐতিহ্যবাহী মাধ্যমিক শিক্ষা প্রতিষ্ঠান (৬ষ্ঠ–১০ম শ্রেণি)।'}
           </p>
         </div>
 
@@ -37,12 +47,22 @@ export function PublicFooter({ school, }: PublicFooterProps) {
             {'গুরুত্বপূর্ণ লিংক'}
           </h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link href="/about" className="hover:text-primary">{'বিদ্যালয় পরিচিতি'}</Link></li>
-            <li><Link href="/admission" className="hover:text-primary">{'ভর্তি তথ্য ও আবেদন'}</Link></li>
-            <li><Link href="/results" className="hover:text-primary">{'অনলাইন ফলাফল'}</Link></li>
-            <li><Link href="/notices" className="hover:text-primary">{'নোটিশ বোর্ড'}</Link></li>
-            <li><Link href="/careers" className="hover:text-primary">{'নিয়োগ বিজ্ঞপ্তি'}</Link></li>
-            <li><Link href="/faq" className="hover:text-primary">{'সাধারণ জিজ্ঞাসা (FAQ)'}</Link></li>
+            {activeQuickLinks.length > 0 ? (
+              activeQuickLinks.map((ql) => (
+                <li key={ql.id}>
+                  <Link href={ql.url} className="hover:text-primary">{ql.title}</Link>
+                </li>
+              ))
+            ) : (
+              <>
+                <li><Link href="/about" className="hover:text-primary">{'বিদ্যালয় পরিচিতি'}</Link></li>
+                <li><Link href="/admission" className="hover:text-primary">{'ভর্তি তথ্য ও আবেদন'}</Link></li>
+                <li><Link href="/results" className="hover:text-primary">{'অনলাইন ফলাফল'}</Link></li>
+                <li><Link href="/notices" className="hover:text-primary">{'নোটিশ বোর্ড'}</Link></li>
+                <li><Link href="/careers" className="hover:text-primary">{'নিয়োগ বিজ্ঞপ্তি'}</Link></li>
+                <li><Link href="/faq" className="hover:text-primary">{'সাধারণ জিজ্ঞাসা (FAQ)'}</Link></li>
+              </>
+            )}
           </ul>
         </div>
 
@@ -65,15 +85,15 @@ export function PublicFooter({ school, }: PublicFooterProps) {
           </h3>
           <p className="flex items-start gap-2 text-sm leading-relaxed">
             <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <span>{school?.address ?? 'ডাকঘর: ভোজেশ্বর, উপজেলা: নড়িয়া, জেলা: শরীয়তপুর।'}</span>
+            <span>{address}</span>
           </p>
           <p className="flex items-center gap-2 text-sm tabular-nums">
             <Phone className="w-4 h-4 text-primary shrink-0" />
-            <span>{school?.phone ?? '+880 1711-200201'}</span>
+            <span>{phone}</span>
           </p>
           <p className="flex items-center gap-2 text-sm">
             <Mail className="w-4 h-4 text-primary shrink-0" />
-            <span>{school?.email ?? 'info@bhs.edu.bd'}</span>
+            <span>{email}</span>
           </p>
         </div>
       </div>

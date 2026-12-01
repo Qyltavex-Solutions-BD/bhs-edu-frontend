@@ -19,7 +19,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteTeachersQuery } from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -38,7 +38,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function PublicTeachersListPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteTeachersQuery();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
   const deptFilter = searchParams.get('dept') ?? 'ALL';
@@ -75,8 +75,7 @@ export function PublicTeachersListPage() {
 
   const filtered = useMemo(() => {
     if (!db) return [];
-    return db.staff
-      .filter((s) => s.status === StaffStatus.ACTIVE)
+    return (db.teachers ?? [])
       .filter((s) => (typeFilter === 'ALL' ? true : s.staffType === typeFilter))
       .filter((s) => (deptFilter === 'ALL' ? true : s.departmentId === deptFilter))
       .filter((s) => {
@@ -88,7 +87,7 @@ export function PublicTeachersListPage() {
           (s.qualification ?? '').toLowerCase().includes(q)
         );
       })
-      .sort((a, b) => a.displayOrder - b.displayOrder);
+      .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
   }, [db, search, deptFilter, typeFilter]);
 
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;

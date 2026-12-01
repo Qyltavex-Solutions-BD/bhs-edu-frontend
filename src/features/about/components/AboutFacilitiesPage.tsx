@@ -19,7 +19,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -38,7 +38,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutFacilitiesPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
 
   return (

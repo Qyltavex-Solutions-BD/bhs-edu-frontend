@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   Images,
   Link2,
+  Lock,
   Pencil,
   Plus,
   Save,
@@ -26,14 +27,15 @@ import {
 } from 'lucide-react';
 import {
   useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
+  useGetAdminCmsBundleQuery,
   useReorderCmsItemsMutation,
   useToggleCmsItemMutation,
-  useUpdateAdmissionContentMutation,
+  useUpdateCmsProfileMutation,
   useUpdateContactInfoMutation,
-  useUpdateSchoolProfileMutation,
+  useUploadCmsMediaMutation,
   useUpsertCmsItemMutation,
 } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   getCampusPhoto,
@@ -75,29 +77,6 @@ import type {
   SchoolFacility,
   WebsiteBanner,
 } from '@/src/types/entities';
-
-function readImageAsDataUrl(file: File, onLoaded: (url: string) => void) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') onLoaded(reader.result);
-  };
-  reader.readAsDataURL(file);
-}
-
-const MAX_VIDEO_DATA_URL_BYTES = 10 * 1024 * 1024; // 10 MB
-
-function readVideoSource(file: File, onLoaded: (url: string, isBlob: boolean) => void) {
-  if (file.size <= MAX_VIDEO_DATA_URL_BYTES) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') onLoaded(reader.result, false);
-    };
-    reader.readAsDataURL(file);
-  } else {
-    const objectUrl = URL.createObjectURL(file);
-    onLoaded(objectUrl, true);
-  }
-}
 
 function isValidMediaUrl(value: string, allowRelative = false): boolean {
   const trimmed = value.trim();
@@ -144,9 +123,10 @@ export function AdminWebsiteHomePage({
 }: {
   defaultTab?: 'branding' | 'banners' | 'quick-links' | 'contact';
 }) {
-  const { data: db, isLoading } = useGetBootstrapQuery();
-  const [updateProfile, { isLoading: savingProfile }] = useUpdateSchoolProfileMutation();
+  const { data: db, isLoading } = useGetAdminCmsBundleQuery();
+  const [updateProfile, { isLoading: savingProfile }] = useUpdateCmsProfileMutation();
   const [updateContact, { isLoading: savingContact }] = useUpdateContactInfoMutation();
+  const [uploadCmsMedia, { isLoading: uploadingMedia }] = useUploadCmsMediaMutation();
   const [upsertCms, { isLoading: savingItem }] = useUpsertCmsItemMutation();
   const [deleteCms] = useDeleteCmsItemMutation();
   const [toggleCms] = useToggleCmsItemMutation();
@@ -158,6 +138,8 @@ export function AdminWebsiteHomePage({
     name: '',
     nameEn: '',
     motto: '',
+    description: '',
+    website: '',
     eiin: '',
     schoolCode: '',
     establishedYear: '1978',
@@ -199,23 +181,29 @@ export function AdminWebsiteHomePage({
 
   useEffect(() => {
     if (!db) return;
-    setProfileForm({
-      name: db.schoolProfile.name,
-      nameEn: db.schoolProfile.nameEn ?? 'Bhojeshwar High School',
-      motto: db.schoolProfile.motto ?? '',
-      eiin: db.schoolProfile.eiin ?? '',
-      schoolCode: db.schoolProfile.schoolCode ?? '',
-      establishedYear: String(db.schoolProfile.establishedYear ?? 1978),
-      phone: db.schoolProfile.phone ?? '',
-      email: db.schoolProfile.email ?? '',
-      address: db.schoolProfile.address,
-    });
-    setContactForm({
-      address: db.contactInfo.address,
-      phone: db.contactInfo.phone ?? '',
-      email: db.contactInfo.email ?? '',
-      mapUrl: db.contactInfo.mapUrl ?? '',
-    });
+    if (db.schoolProfile) {
+      setProfileForm({
+        name: db.schoolProfile.name ?? '',
+        nameEn: db.schoolProfile.nameEn ?? 'Bhojeshwar High School',
+        motto: db.schoolProfile.motto ?? '',
+        description: db.schoolProfile.description ?? '',
+        website: db.schoolProfile.website ?? '',
+        eiin: db.schoolProfile.eiin ?? '',
+        schoolCode: db.schoolProfile.schoolCode ?? '',
+        establishedYear: String(db.schoolProfile.establishedYear ?? 1978),
+        phone: db.schoolProfile.phone ?? '',
+        email: db.schoolProfile.email ?? '',
+        address: db.schoolProfile.address ?? '',
+      });
+    }
+    if (db.contactInfo) {
+      setContactForm({
+        address: db.contactInfo.address ?? '',
+        phone: db.contactInfo.phone ?? '',
+        email: db.contactInfo.email ?? '',
+        mapUrl: db.contactInfo.mapUrl ?? '',
+      });
+    }
   }, [db]);
 
   if (isLoading || !db) return <LoadingSkeleton />;
@@ -225,29 +213,34 @@ export function AdminWebsiteHomePage({
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateProfile({
-      name: profileForm.name.trim(),
-      nameEn: profileForm.nameEn.trim(),
-      motto: profileForm.motto.trim(),
-      eiin: profileForm.eiin.trim(),
-      schoolCode: profileForm.schoolCode.trim(),
-      establishedYear: Number(profileForm.establishedYear) || 1978,
-      phone: profileForm.phone.trim(),
-      email: profileForm.email.trim(),
-      address: profileForm.address.trim(),
-    }).unwrap();
-    toast.success('প্রতিষ্ঠানের ব্র্যান্ডিং ও প্রোফাইল সংরক্ষিত হয়েছে।');
+    try {
+      await updateProfile({
+        motto: profileForm.motto.trim() || null,
+        description: profileForm.description.trim() || null,
+        website: profileForm.website.trim() || null,
+        phone: profileForm.phone.trim() || null,
+        email: profileForm.email.trim() || null,
+        address: profileForm.address.trim(),
+      }).unwrap();
+      toast.success('প্রতিষ্ঠানের ব্র্যান্ডিং ও প্রোফাইল সংরক্ষিত হয়েছে।');
+    } catch (error) {
+      toast.error((error as { message?: string }).message ?? 'প্রোফাইল সংরক্ষণে সমস্যা হয়েছে।');
+    }
   };
 
   const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateContact({
-      address: contactForm.address.trim(),
-      phone: contactForm.phone.trim(),
-      email: contactForm.email.trim(),
-      mapUrl: contactForm.mapUrl.trim(),
-    }).unwrap();
-    toast.success('যোগাযোগ ও ম্যাপ তথ্য হালনাগাদ হয়েছে।');
+    try {
+      await updateContact({
+        address: contactForm.address.trim(),
+        phone: contactForm.phone.trim() || null,
+        email: contactForm.email.trim() || null,
+        mapUrl: contactForm.mapUrl.trim() || null,
+      }).unwrap();
+      toast.success('যোগাযোগ ও ম্যাপ তথ্য হালনাগাদ হয়েছে।');
+    } catch (error) {
+      toast.error((error as { message?: string }).message ?? 'যোগাযোগ তথ্য সংরক্ষণে সমস্যা হয়েছে।');
+    }
   };
 
   const openBannerEditor = (b?: WebsiteBanner) => {
@@ -364,27 +357,41 @@ export function AdminWebsiteHomePage({
             <div className="flex items-center gap-4 pb-4 border-b border-border">
               <SchoolEmblem size={64} />
               <div>
-                <p className="font-bold text-base text-foreground">{db.schoolProfile.name}</p>
+                <p className="font-bold text-base text-foreground">{db.schoolProfile?.name ?? profileForm.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {'অফিসিয়াল BHS মনোগ্রাম ও ব্র্যান্ডিং — হেডার, ফুটার, লগইন পেজ এবং প্রিন্টযোগ্য সকল ডকুমেন্টে প্রদর্শিত হয়।'}
                 </p>
               </div>
             </div>
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-foreground flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p>
+                {'বিদ্যালয়ের মূল নাম, ইংরেজি নাম, EIIN, বিদ্যালয় কোড, প্রতিষ্ঠার সাল ও অফিশিয়াল মনোগ্রাম স্থায়ী (Fixed/Locked) — রুটিন CMS থেকে এগুলো পরিবর্তন করা যায় না।'}
+              </p>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField label={'বিদ্যালয়ের নাম'} required>
-                <Input placeholder="বিদ্যালয়ের নাম লিখুন" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} />
+              <FormField label={'বিদ্যালয়ের নাম (স্থায়ী)'}>
+                <Input value={profileForm.name} readOnly disabled className="bg-surface-muted/60 opacity-80 cursor-not-allowed" />
+              </FormField>
+              <FormField label={'ইংরেজি নাম (স্থায়ী)'}>
+                <Input value={profileForm.nameEn} readOnly disabled className="bg-surface-muted/60 opacity-80 cursor-not-allowed" />
+              </FormField>
+              <FormField label={'স্থাপিত সন (স্থায়ী)'}>
+                <Input value={profileForm.establishedYear} readOnly disabled className="bg-surface-muted/60 opacity-80 cursor-not-allowed" />
+              </FormField>
+              <FormField label={'EIIN ও কোড (স্থায়ী)'}>
+                <Input
+                  value={`${profileForm.eiin || '—'} · কোড: ${profileForm.schoolCode || '—'}`}
+                  readOnly
+                  disabled
+                  className="bg-surface-muted/60 opacity-80 cursor-not-allowed"
+                />
               </FormField>
               <FormField label={'বিদ্যালয়ের মূলমন্ত্র (Motto)'}>
                 <Input placeholder="বিদ্যালয়ের মূলমন্ত্র (Motto) লিখুন" value={profileForm.motto} onChange={(e) => setProfileForm({ ...profileForm, motto: e.target.value })} />
               </FormField>
-              <FormField label={'স্থাপিত সন'}>
-                <Input placeholder="স্থাপিত সন লিখুন" value={profileForm.establishedYear} onChange={(e) => setProfileForm({ ...profileForm, establishedYear: e.target.value })} />
-              </FormField>
-              <FormField label="EIIN">
-                <Input placeholder="EIIN লিখুন" value={profileForm.eiin} onChange={(e) => setProfileForm({ ...profileForm, eiin: e.target.value })} />
-              </FormField>
-              <FormField label={'বিদ্যালয় কোড'}>
-                <Input placeholder="বিদ্যালয় কোড লিখুন" value={profileForm.schoolCode} onChange={(e) => setProfileForm({ ...profileForm, schoolCode: e.target.value })} />
+              <FormField label={'ওয়েবসাইট URL'}>
+                <Input placeholder="https://example.edu.bd" value={profileForm.website} onChange={(e) => setProfileForm({ ...profileForm, website: e.target.value })} />
               </FormField>
               <FormField label={'অফিস ফোন'}>
                 <Input placeholder="মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} />
@@ -395,6 +402,11 @@ export function AdminWebsiteHomePage({
               <div className="sm:col-span-2">
                 <FormField label={'সম্পূর্ণ ঠিকানা'} required>
                   <Input placeholder="সম্পূর্ণ ঠিকানা লিখুন" value={profileForm.address} onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })} />
+                </FormField>
+              </div>
+              <div className="sm:col-span-2">
+                <FormField label={'সংক্ষিপ্ত প্রতিষ্ঠান বিবরণ'}>
+                  <Textarea rows={2} placeholder="বিদ্যালয়ের সংক্ষিপ্ত পরিচিতি..." value={profileForm.description} onChange={(e) => setProfileForm({ ...profileForm, description: e.target.value })} />
                 </FormField>
               </div>
             </div>
@@ -637,16 +649,39 @@ export function AdminWebsiteHomePage({
               </Select>
             </FormField>
           </div>
-          <FormField label={'অথবা নিজস্ব ব্যানার ছবি আপলোড করুন'}>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) readImageAsDataUrl(file, (url) => setBannerForm((prev) => ({ ...prev, image: url })));
-              }}
-              className="block w-full text-sm text-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
-            />
+          <FormField label={'অথবা নিজস্ব ব্যানার ছবি আপলোড করুন (R2 স্টোরেজ)'}>
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploadingMedia}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'banners' }).unwrap();
+                    setBannerForm((prev) => ({ ...prev, image: uploaded.url }));
+                    toast.success('ব্যানারের ছবি R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                  }
+                }}
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+              />
+              {uploadingMedia && (
+                <p className="text-xs text-primary font-medium">{'ছবি আপলোড হচ্ছে...'}</p>
+              )}
+              {bannerForm.image && (bannerForm.image.startsWith('/') || bannerForm.image.startsWith('http')) && (
+                <div className="flex items-center gap-3 rounded-lg border border-border p-2 bg-surface-muted/40">
+                  <img
+                    src={resolveMediaUrl(bannerForm.image)}
+                    alt="Banner preview"
+                    className="h-12 w-20 object-cover rounded border border-border shrink-0"
+                  />
+                  <span className="text-xs font-mono text-muted-foreground truncate">{bannerForm.image}</span>
+                </div>
+              )}
+            </div>
           </FormField>
           <div className="flex items-center justify-between pt-2">
             <Switch
@@ -654,7 +689,7 @@ export function AdminWebsiteHomePage({
               onChange={(v) => setBannerForm({ ...bannerForm, isActive: v })}
               label={'হোমপেজে সক্রিয় রাখুন'}
             />
-            <Button type="submit" variant="primary" disabled={savingItem}>
+            <Button type="submit" variant="primary" disabled={savingItem || uploadingMedia}>
               <Save className="w-4 h-4" />
               {'সংরক্ষণ করুন'}
             </Button>

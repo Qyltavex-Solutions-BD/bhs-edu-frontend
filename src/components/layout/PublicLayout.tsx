@@ -5,8 +5,11 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/src/store/hooks';
 import { toggleTheme } from '@/src/store/slices/uiSlice';
 import { useGetPublicNoticesQuery } from '@/src/features/notices/api/notices.api';
-import { useGetBootstrapQuery } from '@/src/store/api';
-import { NoticeStatus, StaffStatus } from '@/src/types/enums';
+import {
+  useGetPublicWebsiteLayoutQuery,
+  useGetPublicWebsiteTeachersQuery,
+} from '@/src/store/api';
+import { NoticeStatus } from '@/src/types/enums';
 import {
   NoticeTickerBar,
   PublicHeader,
@@ -24,15 +27,16 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   const theme = useAppSelector((s) => s.ui.theme);
   const auth = useAppSelector((s) => s.auth);
   const dispatch = useAppDispatch();
-  const { data: db } = useGetBootstrapQuery();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { data: layout } = useGetPublicWebsiteLayoutQuery();
+  const { data: teacherData } = useGetPublicWebsiteTeachersQuery(undefined, { skip: !searchOpen });
   const pathname = usePathname();
   const router = useRouter();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpandedGroup, setMobileExpandedGroup] = useState<string | null>(null);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -125,7 +129,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
   const { data: noticePage } = useGetPublicNoticesQuery({ limit: 20 });
   const publicNotices = noticePage?.items;
-  const school = db?.schoolProfile;
+  const school = layout?.schoolProfile ?? undefined;
   const portalUrl = auth.isAuthenticated
     ? auth.role === 'TEACHER'
       ? '/teacher/dashboard'
@@ -174,60 +178,27 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       )
       .slice(0, 4);
 
-    const staff = (db?.staff ?? [])
+    const staff = (teacherData?.teachers ?? [])
       .filter(
         (s) =>
-          s.status === StaffStatus.ACTIVE &&
-          (s.name.toLowerCase().includes(q) ||
-            (s.nameBn?.toLowerCase().includes(q) ?? false) ||
-            s.designation.toLowerCase().includes(q))
+          s.name.toLowerCase().includes(q) ||
+          (s.nameBn?.toLowerCase().includes(q) ?? false) ||
+          s.designation.toLowerCase().includes(q)
       )
       .slice(0, 4)
       .map((s) => ({
         id: s.id,
-        name: true && s.nameBn ? s.nameBn : s.name,
+        name: s.nameBn || s.name,
         designation: s.designation,
-      }));
-
-    const matchedClasses = (db?.classes ?? [])
-      .filter(
-        (c) =>
-          c.isActive &&
-          (c.name.toLowerCase().includes(q) || (c.nameBn?.toLowerCase().includes(q) ?? false))
-      )
-      .slice(0, 3)
-      .map((c) => ({
-        id: `cls-${c.id}`,
-        label: true && c.nameBn ? c.nameBn : c.name,
-        meta: 'শ্রেণি',
-        to: '/academics/classes',
-      }));
-
-    const matchedSubjects = (db?.subjects ?? [])
-      .filter(
-        (s) =>
-          s.isActive &&
-          (s.name.toLowerCase().includes(q) ||
-            (s.nameBn?.toLowerCase().includes(q) ?? false) ||
-            (s.officialCode?.toLowerCase().includes(q) ?? false))
-      )
-      .slice(0, 4)
-      .map((s) => ({
-        id: `sub-${s.id}`,
-        label: true && s.nameBn ? s.nameBn : s.name,
-        meta: s.officialCode
-          ? `${'বিষয় কোড'}: ${s.officialCode}`
-          : 'পাঠ্যবিষয়',
-        to: '/academics/subjects',
       }));
 
     return {
       shortcuts,
       notices,
       staff,
-      academics: [...matchedClasses, ...matchedSubjects],
+      academics: [] as { id: string; label: string; meta: string; to: string }[],
     };
-  }, [searchQuery, publicNotices, db?.staff, db?.classes, db?.subjects, tickerNotices]);
+  }, [searchQuery, publicNotices, teacherData?.teachers, tickerNotices]);
 
   const hasAnySearchResult =
     searchResults.shortcuts.length > 0 ||
@@ -307,6 +278,8 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       {/* Footer */}
       <PublicFooter
         school={school}
+        contactInfo={layout?.contactInfo ?? undefined}
+        quickLinks={layout?.quickLinks}
       />
     </div>
   );

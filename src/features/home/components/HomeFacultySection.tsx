@@ -5,20 +5,25 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import type { Department, Staff } from '@/src/types/entities';
+import type { PublicStaffSummary } from '@/src/features/content/api/content.api';
 import { StaffStatus, StaffType } from '@/src/types/enums';
 import { getStaffPortrait } from '@/src/components/shared/Feedback';
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 interface HomeFacultySectionProps {
-  staff: Staff[];
+  staff: (Staff | PublicStaffSummary)[];
   departments: Department[];
 }
 
 export function HomeFacultySection({ staff, departments }: HomeFacultySectionProps) {
   const teachersPreview = (staff ?? [])
-    .filter((s) => s.staffType === StaffType.TEACHER && s.status === StaffStatus.ACTIVE)
-    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .filter(
+      (s) =>
+        s.staffType === StaffType.TEACHER &&
+        (!('status' in s) || s.status === StaffStatus.ACTIVE)
+    )
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
     .slice(0, 4);
 
   return (

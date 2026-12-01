@@ -10,11 +10,11 @@ import {
   ExternalLink,
   FileText,
   Film,
-  FolderCog,
   GripVertical,
   Image as ImageIcon,
   Images,
   Link2,
+  Lock,
   Pencil,
   Plus,
   Save,
@@ -26,14 +26,14 @@ import {
 } from 'lucide-react';
 import {
   useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
+  useGetAdminCmsBundleQuery,
   useReorderCmsItemsMutation,
   useToggleCmsItemMutation,
   useUpdateAdmissionContentMutation,
-  useUpdateContactInfoMutation,
-  useUpdateSchoolProfileMutation,
+  useUploadCmsMediaMutation,
   useUpsertCmsItemMutation,
 } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   getCampusPhoto,
@@ -76,28 +76,15 @@ import type {
   WebsiteBanner,
 } from '@/src/types/entities';
 
-function readImageAsDataUrl(file: File, onLoaded: (url: string) => void) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') onLoaded(reader.result);
-  };
-  reader.readAsDataURL(file);
-}
+const toDateInput = (value?: string | null) => (value ? String(value).slice(0, 10) : '');
 
-const MAX_VIDEO_DATA_URL_BYTES = 10 * 1024 * 1024; // 10 MB
-
-function readVideoSource(file: File, onLoaded: (url: string, isBlob: boolean) => void) {
-  if (file.size <= MAX_VIDEO_DATA_URL_BYTES) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') onLoaded(reader.result, false);
-    };
-    reader.readAsDataURL(file);
-  } else {
-    const objectUrl = URL.createObjectURL(file);
-    onLoaded(objectUrl, true);
-  }
-}
+const DEFAULT_GALLERY_CATEGORIES = [
+  'ক্যাম্পাস',
+  'অনুষ্ঠান',
+  'বিজ্ঞান ও ল্যাব',
+  'ক্রীড়া ও সহশিক্ষা',
+  'শিক্ষা সফর',
+];
 
 function isValidMediaUrl(value: string, allowRelative = false): boolean {
   const trimmed = value.trim();
@@ -144,7 +131,8 @@ export function AdminWebsiteMediaPage({
 }: {
   defaultTab?: 'gallery' | 'admission' | 'publications' | 'achievements';
 }) {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetAdminCmsBundleQuery();
+  const [uploadCmsMedia, { isLoading: uploadingMedia }] = useUploadCmsMediaMutation();
   const [upsertCms, { isLoading: saving }] = useUpsertCmsItemMutation();
   const [deleteCms] = useDeleteCmsItemMutation();
   const [toggleCms] = useToggleCmsItemMutation();
@@ -159,6 +147,7 @@ export function AdminWebsiteMediaPage({
   const [pubTypeFilter, setPubTypeFilter] = useState('ALL');
   const [achQuery, setAchQuery] = useState('');
   const [achTypeFilter, setAchTypeFilter] = useState('ALL');
+  const [customCategories, setCustomCategories] = useState<string[]>([]);
 
   // Admission Campaign & 13-Point Form CMS State
   const [admForm, setAdmForm] = useState({
@@ -201,16 +190,6 @@ export function AdminWebsiteMediaPage({
     requiredDocuments: DEFAULT_ADMISSION_DOCUMENTS,
   });
   const [newDocItem, setNewDocItem] = useState('');
-
-  // Gallery Category Manager Modal State
-  const [catModalOpen, setCatModalOpen] = useState(false);
-  const [catForm, setCatForm] = useState({
-    id: '',
-    name: '',
-    description: '',
-    isActive: true,
-  });
-  const [catError, setCatError] = useState('');
 
   // Gallery Album Modal State
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
@@ -274,13 +253,13 @@ export function AdminWebsiteMediaPage({
       admissionStatus: a.admissionStatus ?? 'OPEN',
       showOnHomepage: a.showOnHomepage ?? true,
       academicSession: a.academicSession ?? '২০২৭',
-      bannerTitle: a.bannerTitle ?? a.title,
+      bannerTitle: a.bannerTitle ?? a.title ?? '',
       bannerSubtitle: a.bannerSubtitle ?? '',
       eligibleClasses: a.eligibleClasses ?? '',
-      startDate: a.startDate ?? '',
-      endDate: a.endDate ?? '',
-      admissionTestDate: a.admissionTestDate ?? '',
-      applicationFee: a.applicationFee ?? 200,
+      startDate: toDateInput(a.startDate),
+      endDate: toDateInput(a.endDate),
+      admissionTestDate: toDateInput(a.admissionTestDate),
+      applicationFee: Number(a.applicationFee ?? 200),
       helplinePhone: a.helplinePhone ?? '',
       formPdfUrl: a.formPdfUrl ?? '',
       schoolNameBn: a.schoolNameBn ?? '',
@@ -321,19 +300,16 @@ export function AdminWebsiteMediaPage({
     achievements: { href: '/achievements', label: 'পাবলিক অর্জন পেজ দেখুন' },
   } as const;
 
-  const sortedGalleryCategories: GalleryCategory[] = [...(db.galleryCategories ?? [])].sort(
-    (a, b) => a.sortOrder - b.sortOrder
-  );
-  const activeGalleryCategories = sortedGalleryCategories.filter((c) => c.isActive);
   const galleryCategories = Array.from(
     new Set([
-      ...sortedGalleryCategories.map((c) => c.name.trim()).filter(Boolean),
+      ...DEFAULT_GALLERY_CATEGORIES,
+      ...customCategories.map((c) => c.trim()).filter(Boolean),
       ...db.galleries.map((g) => (g.category ?? '').trim()).filter(Boolean),
     ])
   );
   const albumCategoryOptions = Array.from(
     new Set([
-      ...activeGalleryCategories.map((c) => c.name.trim()).filter(Boolean),
+      ...galleryCategories,
       ...(galleryForm.category.trim() ? [galleryForm.category.trim()] : []),
     ])
   );
@@ -379,67 +355,32 @@ export function AdminWebsiteMediaPage({
 
   const handleSaveAdmission = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateAdmission({
-      title: admForm.title.trim() || 'ভর্তির আবেদন ফরম ও নির্দেশিকা',
-      isPublished: admForm.isPublished,
-      admissionStatus: admForm.admissionStatus,
-      showOnHomepage: admForm.showOnHomepage,
-      academicSession: admForm.academicSession.trim() || '২০২৭',
-      bannerTitle: admForm.bannerTitle.trim(),
-      bannerSubtitle: admForm.bannerSubtitle.trim(),
-      eligibleClasses: admForm.eligibleClasses.trim() || null,
-      startDate: admForm.startDate || null,
-      endDate: admForm.endDate || null,
-      admissionTestDate: admForm.admissionTestDate || null,
-      applicationFee: Number(admForm.applicationFee) || 0,
-      helplinePhone: admForm.helplinePhone.trim() || null,
-      formPdfUrl: admForm.formPdfUrl.trim() || null,
-      schoolNameBn: admForm.schoolNameBn.trim() || null,
-      schoolNameEn: admForm.schoolNameEn.trim() || null,
-      schoolCode: admForm.schoolCode.trim() || null,
-      districtCode: admForm.districtCode.trim() || null,
-      thanaCode: admForm.thanaCode.trim() || null,
-      eiin: admForm.eiin.trim() || null,
-      schoolAddress: admForm.schoolAddress.trim() || null,
-      studentNameNotice: admForm.studentNameNotice.trim() || null,
-      fatherInfoNotice: admForm.fatherInfoNotice.trim() || null,
-      motherInfoNotice: admForm.motherInfoNotice.trim() || null,
-      addressInfoNotice: admForm.addressInfoNotice.trim() || null,
-      dobNotice: admForm.dobNotice.trim() || null,
-      birthCertificateNotice: admForm.birthCertificateNotice.trim() || null,
-      religionNotice: admForm.religionNotice.trim() || null,
-      prevExamNotice: admForm.prevExamNotice.trim() || null,
-      prevSchoolNotice: admForm.prevSchoolNotice.trim() || null,
-      admissionTypeNotice: admForm.admissionTypeNotice.trim() || null,
-      classesAndSections: admForm.classesAndSections.trim() || null,
-      availableGroups: admForm.availableGroups.trim() || null,
-      optionalSubjects: admForm.optionalSubjects.trim() || null,
-      admitCardNotice: admForm.admitCardNotice.trim() || null,
-      declarationText: admForm.declarationText.trim() || null,
-      requiredDocuments: admForm.requiredDocuments.map((d) => d.trim()).filter(Boolean),
-    }).unwrap();
-    toast.success(
-      'ভর্তি ক্যাম্পেইন, ১৩-দফা ফরম ও নির্দেশিকা সংরক্ষিত হয়েছে।'
-    );
-  };
-
-  const openCategoryManager = () => {
-    setCatForm({ id: '', name: '', description: '', isActive: true });
-    setCatError('');
-    setCatModalOpen(true);
-  };
-
-  const moveGalleryCategory = async (fromIdx: number, toIdx: number) => {
-    if (toIdx < 0 || toIdx >= sortedGalleryCategories.length || fromIdx === toIdx) return;
-    const next = [...sortedGalleryCategories];
-    const [moved] = next.splice(fromIdx, 1);
-    next.splice(toIdx, 0, moved);
-    await reorderCms({ collection: 'galleryCategories', orderedIds: next.map((x) => x.id) }).unwrap();
-    toast.success('ক্যাটাগরির ক্রম হালনাগাদ হয়েছে।');
+    try {
+      await updateAdmission({
+        title: admForm.title.trim() || 'ভর্তির আবেদন ফরম ও নির্দেশিকা',
+        isPublished: admForm.isPublished,
+        admissionStatus: admForm.admissionStatus,
+        showOnHomepage: admForm.showOnHomepage,
+        academicSession: admForm.academicSession.trim() || '২০২৭',
+        bannerTitle: admForm.bannerTitle.trim(),
+        bannerSubtitle: admForm.bannerSubtitle.trim(),
+        eligibleClasses: admForm.eligibleClasses.trim() || null,
+        startDate: admForm.startDate || null,
+        endDate: admForm.endDate || null,
+        admissionTestDate: admForm.admissionTestDate || null,
+        applicationFee: Number(admForm.applicationFee) || 0,
+        helplinePhone: admForm.helplinePhone.trim() || null,
+        formPdfUrl: admForm.formPdfUrl.trim() || null,
+        requiredDocuments: admForm.requiredDocuments.map((d) => d.trim()).filter(Boolean),
+      }).unwrap();
+      toast.success('মৌসুমি ভর্তি ক্যাম্পেইন ও নির্দেশিকা সংরক্ষিত হয়েছে।');
+    } catch (error) {
+      toast.error((error as { message?: string }).message ?? 'ভর্তি তথ্য সংরক্ষণে সমস্যা হয়েছে।');
+    }
   };
 
   const openGalleryEditor = (g?: Gallery) => {
-    const defaultCat = activeGalleryCategories[0]?.name ?? sortedGalleryCategories[0]?.name ?? 'ক্যাম্পাস';
+    const defaultCat = galleryCategories[0] ?? 'ক্যাম্পাস';
     setGalleryForm({
       id: g?.id ?? '',
       title: g?.title ?? '',
@@ -474,7 +415,10 @@ export function AdminWebsiteMediaPage({
   const openMediaItemEdit = (m: GalleryMedia) => {
     const isPreset =
       m.mediaType === MediaType.IMAGE && GALLERY_PRESET_IMAGES.some((p) => p.value === m.mediaUrl);
-    const isUploaded = m.mediaUrl.startsWith('data:') || m.mediaUrl.startsWith('blob:');
+    const isUploaded =
+      m.mediaUrl.startsWith('/cms/') ||
+      m.mediaUrl.startsWith('data:') ||
+      m.mediaUrl.startsWith('blob:');
     setMediaSourceMode(isPreset ? 'preset' : isUploaded ? 'upload' : 'link');
     setMediaFileName(
       isUploaded
@@ -522,7 +466,7 @@ export function AdminWebsiteMediaPage({
       type: a?.type ?? AchievementType.INSTITUTION_ACHIEVEMENT,
       personName: a?.personName ?? '',
       batch: a?.batch ?? '',
-      achievedAt: a?.achievedAt ?? '',
+      achievedAt: toDateInput(a?.achievedAt),
       image: a?.image ?? '',
       description: a?.description ?? '',
       isPublished: a?.isPublished ?? true,
@@ -584,10 +528,6 @@ export function AdminWebsiteMediaPage({
               </Select>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button variant="outline" size="sm" onClick={openCategoryManager} className="whitespace-nowrap">
-                <FolderCog className="w-4 h-4" />
-                {`ক্যাটাগরি পরিচালনা (${formatNumber(sortedGalleryCategories.length, 'bn')})`}
-              </Button>
               <Button variant="primary" size="sm" onClick={() => openGalleryEditor()} className="whitespace-nowrap">
                 <Plus className="w-4 h-4" />
                 {'নতুন অ্যালবাম যুক্ত করুন'}
@@ -780,12 +720,31 @@ export function AdminWebsiteMediaPage({
                 </FormField>
               </div>
               <div className="md:col-span-2">
-                <FormField label={'অফিসিয়াল ফরম পিডিএফ URL (ঐচ্ছিক)'}>
-                  <Input
-                    value={admForm.formPdfUrl}
-                    onChange={(e) => setAdmForm({ ...admForm, formPdfUrl: e.target.value })}
-                    placeholder="https://... বা #official-admission-form"
-                  />
+                <FormField label={'অফিসিয়াল ফরম পিডিএফ (R2 আপলোড বা URL)'}>
+                  <div className="space-y-2">
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      disabled={uploadingMedia}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const uploaded = await uploadCmsMedia({ file, folder: 'admission' }).unwrap();
+                          setAdmForm((prev) => ({ ...prev, formPdfUrl: uploaded.url }));
+                          toast.success('ভর্তি ফরম পিডিএফ R2-তে আপলোড হয়েছে।');
+                        } catch (error) {
+                          toast.error((error as { message?: string }).message ?? 'পিডিএফ আপলোড ব্যর্থ হয়েছে।');
+                        }
+                      }}
+                      className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+                    />
+                    <Input
+                      value={admForm.formPdfUrl}
+                      onChange={(e) => setAdmForm({ ...admForm, formPdfUrl: e.target.value })}
+                      placeholder="https://..., /cms/media?key=..., বা #official-admission-form"
+                    />
+                  </div>
                 </FormField>
               </div>
             </div>
@@ -872,90 +831,23 @@ export function AdminWebsiteMediaPage({
               </div>
             </div>
 
-            {/* Guidelines & Declaration */}
-            <div className="grid grid-cols-1 gap-4 pt-3 border-t border-border">
-              <FormField label={'প্রবেশপত্র নির্দেশনা (/admission/guidelines)'}>
-                <Input placeholder="প্রবেশপত্র নির্দেশনা (/admission/guidelines) লিখুন"
-                  value={admForm.admitCardNotice}
-                  onChange={(e) => setAdmForm({ ...admForm, admitCardNotice: e.target.value })}
-                />
-              </FormField>
-              <FormField label={'অভিভাবকের অঙ্গীকারনামা (/admission/guidelines, /admission/apply ও প্রিন্ট ফরম)'}>
-                <Textarea placeholder="অভিভাবকের অঙ্গীকারনামা (/admission/guidelines, /admission/apply ও প্রিন্ট ফরম) লিখুন..."
-                  rows={3}
-                  value={admForm.declarationText}
-                  onChange={(e) => setAdmForm({ ...admForm, declarationText: e.target.value })}
-                />
-              </FormField>
+            {/* Read-only notice for Fixed 13-Point Form & Institutional Codes */}
+            <div className="rounded-[var(--radius)] border border-amber-500/30 bg-amber-500/10 p-4 space-y-2 text-sm">
+              <div className="flex items-center gap-2 font-bold text-foreground">
+                <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>{'স্থায়ী ১৩-দফা ভর্তি ফরম কাঠামো ও অঙ্গীকারনামা (Fixed)'}</span>
+              </div>
+              <p className="text-muted-foreground">
+                {'বিদ্যালয়ের নাম, EIIN, বিদ্যালয় কোড, জেলা/থানা কোড, প্রবেশপত্র নির্দেশনা, অঙ্গীকারনামা এবং মুদ্রণযোগ্য ১৩-দফা ফরমের স্ট্যাটিক ফিল্ডসমূহ প্রাতিষ্ঠানিক নীতিমালা অনুযায়ী লক করা আছে; শুধুমাত্র মৌসুমি তারিখ, ফি, হেল্পলাইন, ব্যানার ও PDF এখান থেকে পরিবর্তন করা যায়।'}
+              </p>
             </div>
 
-            {/* Collapsible 13-Point Form & Institutional Codes */}
-            <details className="rounded-[var(--radius)] border border-border bg-surface-muted/30 p-4">
-              <summary className="cursor-pointer text-sm font-bold text-foreground select-none">
-                {'১৩-দফা ভর্তি ফরমের দফাসমূহ ও প্রাতিষ্ঠানিক কোড সম্পাদনা করুন (ঐচ্ছিক)'}
-              </summary>
-              <div className="mt-4 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <FormField label={'বিদ্যালয়ের নাম (বাংলা)'}>
-                    <Input placeholder="বিদ্যালয়ের নাম (বাংলা) লিখুন" value={admForm.schoolNameBn} onChange={(e) => setAdmForm({ ...admForm, schoolNameBn: e.target.value })} />
-                  </FormField>
-                  <FormField label={'বিদ্যালয়ের নাম (ইংরেজি)'}>
-                    <Input placeholder="বিদ্যালয়ের নাম (ইংরেজি) লিখুন" value={admForm.schoolNameEn} onChange={(e) => setAdmForm({ ...admForm, schoolNameEn: e.target.value })} />
-                  </FormField>
-                  <FormField label="EIIN">
-                    <Input placeholder="EIIN লিখুন" value={admForm.eiin} onChange={(e) => setAdmForm({ ...admForm, eiin: e.target.value })} />
-                  </FormField>
-                  <FormField label={'বিদ্যালয় কোড'}>
-                    <Input placeholder="বিদ্যালয় কোড লিখুন" value={admForm.schoolCode} onChange={(e) => setAdmForm({ ...admForm, schoolCode: e.target.value })} />
-                  </FormField>
-                  <FormField label={'জেলা কোড'}>
-                    <Input placeholder="জেলা কোড লিখুন" value={admForm.districtCode} onChange={(e) => setAdmForm({ ...admForm, districtCode: e.target.value })} />
-                  </FormField>
-                  <FormField label={'থানা কোড'}>
-                    <Input placeholder="থানা কোড লিখুন" value={admForm.thanaCode} onChange={(e) => setAdmForm({ ...admForm, thanaCode: e.target.value })} />
-                  </FormField>
-                  <div className="sm:col-span-2 lg:col-span-3">
-                    <FormField label={'ফরমের ঠিকানা লাইন'}>
-                      <Input placeholder="ফরমের ঠিকানা লাইন লিখুন" value={admForm.schoolAddress} onChange={(e) => setAdmForm({ ...admForm, schoolAddress: e.target.value })} />
-                    </FormField>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-border">
-                  {(
-                    [
-                      ['studentNameNotice', '০১. শিক্ষার্থীর নাম'],
-                      ['fatherInfoNotice', '০২. পিতার তথ্য'],
-                      ['motherInfoNotice', '০৩. মাতার তথ্য'],
-                      ['addressInfoNotice', '০৪. ঠিকানা'],
-                      ['dobNotice', '০৫. জন্ম তারিখ'],
-                      ['birthCertificateNotice', '০৬. জন্ম নিবন্ধন'],
-                      ['religionNotice', '০৭. ধর্ম'],
-                      ['prevExamNotice', '০৮. পূর্ববর্তী পরীক্ষা'],
-                      ['prevSchoolNotice', '০৯. পূর্ববর্তী বিদ্যালয়'],
-                      ['admissionTypeNotice', '১০. ভর্তির ধরন'],
-                      ['classesAndSections', '১১. শ্রেণি ও শাখা'],
-                      ['availableGroups', '১২. ৯ম শ্রেণির বিভাগ'],
-                      ['optionalSubjects', '১৩. ৪র্থ বিষয়'],
-                    ] as const
-                  ).map(([fieldKey, label]) => (
-                    <FormField key={fieldKey} label={label}>
-                      <Input placeholder="{label} লিখুন"
-                        value={admForm[fieldKey]}
-                        onChange={(e) => setAdmForm({ ...admForm, [fieldKey]: e.target.value })}
-                      />
-                    </FormField>
-                  ))}
-                </div>
-              </div>
-            </details>
-
             <div className="pt-2">
-              <Button type="submit" variant="primary" disabled={savingAdmission}>
+              <Button type="submit" variant="primary" disabled={savingAdmission || uploadingMedia}>
                 <Save className="w-4 h-4" />
                 {savingAdmission
                   ? 'সংরক্ষণ হচ্ছে...'
-                  : 'ভর্তি ক্যাম্পেইন ও কনটেন্ট সংরক্ষণ করুন'}
+                  : 'মৌসুমি ভর্তি ক্যাম্পেইন সংরক্ষণ করুন'}
               </Button>
             </div>
           </Card>
@@ -1137,204 +1029,6 @@ export function AdminWebsiteMediaPage({
         </div>
       )}
 
-      {/* ==================== MODAL: GALLERY CATEGORIES MANAGER ==================== */}
-      <Modal
-        open={catModalOpen}
-        onClose={() => setCatModalOpen(false)}
-        title={'গ্যালারি ক্যাটাগরি পরিচালনা'}
-        maxWidth="max-w-2xl"
-      >
-        <div className="space-y-5">
-          <p className="text-sm text-muted-foreground">
-            {'এখানে তৈরি ও সক্রিয় করা ক্যাটাগরিগুলো নতুন অ্যালবাম তৈরির ড্রপডাউনে এবং পাবলিক গ্যালারির ফিল্টারে প্রদর্শিত হবে। কোনো ক্যাটাগরির নাম পরিবর্তন করলে সংশ্লিষ্ট সব অ্যালবামেও তা স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।'}
-          </p>
-
-          {/* Existing Categories List */}
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">
-              {'বিদ্যমান ক্যাটাগরিসমূহ'} (
-              {formatNumber(sortedGalleryCategories.length, 'bn')})
-            </p>
-            {sortedGalleryCategories.length === 0 ? (
-              <div className="p-5 text-center text-sm text-muted-foreground border border-dashed border-border rounded-[var(--radius)]">
-                {'এখনো কোনো ক্যাটাগরি তৈরি করা হয়নি। নিচ থেকে নতুন ক্যাটাগরি যুক্ত করুন।'}
-              </div>
-            ) : (
-              <div className="divide-y divide-border border border-border rounded-[var(--radius)] max-h-64 overflow-y-auto">
-                {sortedGalleryCategories.map((cat, idx) => {
-                  const albumCount = db.galleries.filter((g) => (g.category ?? '').trim() === cat.name).length;
-                  return (
-                    <div key={cat.id} className="p-3 flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Tag className="w-3.5 h-3.5 text-primary shrink-0" />
-                          <span className="text-sm font-semibold text-foreground">{cat.name}</span>
-                          <span className="text-sm text-muted-foreground tabular-nums">
-                            ({formatNumber(albumCount, 'bn')} {'টি অ্যালবাম'})
-                          </span>
-                        </div>
-                        {cat.description && (
-                          <p className="text-sm text-muted-foreground mt-0.5 truncate">{cat.description}</p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Switch
-                          checked={cat.isActive}
-                          onChange={() =>
-                            toggleCms({ collection: 'galleryCategories', id: cat.id, field: 'isActive' })
-                          }
-                          label={cat.isActive ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
-                        />
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => moveGalleryCategory(idx, idx - 1)}
-                          className="h-7 w-7 rounded border border-border inline-flex items-center justify-center hover:bg-surface-muted disabled:opacity-40 cursor-pointer"
-                          aria-label="Move category up"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === sortedGalleryCategories.length - 1}
-                          onClick={() => moveGalleryCategory(idx, idx + 1)}
-                          className="h-7 w-7 rounded border border-border inline-flex items-center justify-center hover:bg-surface-muted disabled:opacity-40 cursor-pointer"
-                          aria-label="Move category down"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setCatForm({
-                              id: cat.id,
-                              name: cat.name,
-                              description: cat.description ?? '',
-                              isActive: cat.isActive,
-                            });
-                            setCatError('');
-                          }}
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={async () => {
-                            if (albumCount > 0) {
-                              toast.error(
-                                `এই ক্যাটাগরিতে ${formatNumber(albumCount, 'bn')} টি অ্যালবাম রয়েছে। মুছতে চাইলে আগে অ্যালবামগুলোর ক্যাটাগরি পরিবর্তন করুন অথবা ক্যাটাগরিটি নিষ্ক্রিয় রাখুন।`
-                              );
-                              return;
-                            }
-                            await deleteCms({ collection: 'galleryCategories', id: cat.id }).unwrap();
-                            if (catForm.id === cat.id) {
-                              setCatForm({ id: '', name: '', description: '', isActive: true });
-                            }
-                            toast.success('ক্যাটাগরি মুছে ফেলা হয়েছে।');
-                          }}
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Add / Edit Category Form */}
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setCatError('');
-              const cleanName = catForm.name.trim();
-              if (!cleanName) {
-                setCatError('ক্যাটাগরির নাম লিখুন।');
-                return;
-              }
-              const duplicate = sortedGalleryCategories.some(
-                (c) => c.id !== catForm.id && c.name.trim().toLowerCase() === cleanName.toLowerCase()
-              );
-              if (duplicate) {
-                setCatError('এই নামে একটি ক্যাটাগরি ইতিমধ্যেই রয়েছে।');
-                return;
-              }
-              await upsertCms({
-                collection: 'galleryCategories',
-                item: {
-                  ...(catForm.id ? { id: catForm.id } : {}),
-                  name: cleanName,
-                  description: catForm.description.trim() || null,
-                  isActive: catForm.isActive,
-                },
-              }).unwrap();
-              toast.success(
-                catForm.id
-                  ? 'ক্যাটাগরি হালনাগাদ হয়েছে।'
-                  : 'নতুন ক্যাটাগরি যুক্ত হয়েছে।'
-              );
-              setCatForm({ id: '', name: '', description: '', isActive: true });
-            }}
-            className="p-4 rounded-[var(--radius)] border border-border bg-surface-muted/30 space-y-3.5"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-bold text-foreground">
-                {catForm.id ? 'ক্যাটাগরি সম্পাদনা করুন' : 'নতুন ক্যাটাগরি যুক্ত করুন'}
-              </p>
-              {catForm.id && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCatForm({ id: '', name: '', description: '', isActive: true });
-                    setCatError('');
-                  }}
-                  className="text-sm font-semibold text-primary hover:underline cursor-pointer"
-                >
-                  {'বাতিল'}
-                </button>
-              )}
-            </div>
-            <FormField label={'ক্যাটাগরির নাম'} required>
-              <Input
-                value={catForm.name}
-                onChange={(e) => {
-                  setCatForm({ ...catForm, name: e.target.value });
-                  if (catError) setCatError('');
-                }}
-                placeholder={'যেমন: বার্ষিক ক্রীড়া, পুরস্কার বিতরণী, শিক্ষা সফর'}
-              />
-            </FormField>
-            <FormField label={'সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)'}>
-              <Input
-                value={catForm.description}
-                onChange={(e) => setCatForm({ ...catForm, description: e.target.value })}
-                placeholder={'এই ক্যাটাগরিতে কোন ধরনের ছবি/ভিডিও থাকবে'}
-              />
-            </FormField>
-            {catError && (
-              <p className="text-sm font-medium text-destructive inline-flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                {catError}
-              </p>
-            )}
-            <div className="flex items-center justify-between pt-1">
-              <Switch
-                checked={catForm.isActive}
-                onChange={(v) => setCatForm({ ...catForm, isActive: v })}
-                label={'সক্রিয় রাখুন'}
-              />
-              <Button type="submit" variant="primary" size="sm" disabled={saving}>
-                <Save className="w-4 h-4" />
-                {catForm.id ? 'ক্যাটাগরি হালনাগাদ করুন' : 'ক্যাটাগরি যুক্ত করুন'}
-              </Button>
-            </div>
-          </form>
-        </div>
-      </Modal>
-
       {/* ==================== MODAL: GALLERY ALBUM ADD/EDIT ==================== */}
       <Modal
         open={galleryModalOpen}
@@ -1415,16 +1109,6 @@ export function AdminWebsiteMediaPage({
                 >
                   {inlineCatOpen ? 'বাতিল' : '+ নতুন ক্যাটাগরি'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGalleryModalOpen(false);
-                    openCategoryManager();
-                  }}
-                  className="text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
-                >
-                  {'সব পরিচালনা'}
-                </button>
               </div>
             </div>
 
@@ -1454,28 +1138,24 @@ export function AdminWebsiteMediaPage({
                   type="button"
                   variant="primary"
                   size="sm"
-                  disabled={saving}
                   className="whitespace-nowrap shrink-0"
-                  onClick={async () => {
+                  onClick={() => {
                     const clean = inlineCatName.trim();
                     if (!clean) {
                       toast.error('ক্যাটাগরির নাম লিখুন।');
                       return;
                     }
-                    const existing = sortedGalleryCategories.find(
-                      (c) => c.name.trim().toLowerCase() === clean.toLowerCase()
+                    const existing = galleryCategories.find(
+                      (c) => c.trim().toLowerCase() === clean.toLowerCase()
                     );
                     if (existing) {
-                      setGalleryForm((prev) => ({ ...prev, category: existing.name }));
+                      setGalleryForm((prev) => ({ ...prev, category: existing }));
                       setInlineCatOpen(false);
                       setInlineCatName('');
                       toast.info('বিদ্যমান ক্যাটাগরি নির্বাচন করা হয়েছে।');
                       return;
                     }
-                    await upsertCms({
-                      collection: 'galleryCategories',
-                      item: { name: clean, isActive: true },
-                    }).unwrap();
+                    setCustomCategories((prev) => [...prev, clean]);
                     setGalleryForm((prev) => ({ ...prev, category: clean }));
                     setInlineCatOpen(false);
                     setInlineCatName('');
@@ -1497,16 +1177,24 @@ export function AdminWebsiteMediaPage({
             />
           </FormField>
 
-          <FormField label={'কভার ছবি আপলোড বা লিংক (ঐচ্ছিক)'}>
+          <FormField label={'কভার ছবি R2-তে আপলোড বা লিংক (ঐচ্ছিক)'}>
             <div className="space-y-2">
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => {
+                disabled={uploadingMedia}
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (file) readImageAsDataUrl(file, (url) => setGalleryForm((prev) => ({ ...prev, photoUrl: url })));
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'gallery' }).unwrap();
+                    setGalleryForm((prev) => ({ ...prev, photoUrl: uploaded.url }));
+                    toast.success('অ্যালবামের কভার ছবি R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                  }
                 }}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
               />
               <Input
                 value={galleryForm.photoUrl.startsWith('data:') ? '' : galleryForm.photoUrl}
@@ -1832,12 +1520,13 @@ export function AdminWebsiteMediaPage({
 
               {/* Dynamic Source Input based on MediaType & SourceMode */}
               {mediaForm.mediaType === MediaType.IMAGE && mediaSourceMode === 'upload' && (
-                <FormField label={'ডিভাইস থেকে ছবি আপলোড করুন'} required>
+                <FormField label={'ডিভাইস থেকে ছবি আপলোড করুন (R2 স্টোরেজ)'} required>
                   <input
                     key={`img-upload-${mediaForm.id}-${mediaFileName ? 'filled' : 'empty'}`}
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    disabled={uploadingMedia}
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
                       if (!file.type.startsWith('image/')) {
@@ -1846,9 +1535,15 @@ export function AdminWebsiteMediaPage({
                       }
                       setMediaFileName(file.name);
                       setMediaError('');
-                      readImageAsDataUrl(file, (url) => setMediaForm((prev) => ({ ...prev, mediaUrl: url })));
+                      try {
+                        const uploaded = await uploadCmsMedia({ file, folder: 'gallery' }).unwrap();
+                        setMediaForm((prev) => ({ ...prev, mediaUrl: uploaded.url }));
+                        toast.success('গ্যালারি ছবি R2-তে আপলোড হয়েছে।');
+                      } catch (error) {
+                        toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                      }
                     }}
-                    className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface file:text-foreground cursor-pointer"
+                    className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface file:text-foreground cursor-pointer disabled:opacity-50"
                   />
                   {mediaForm.mediaUrl && (
                     <div className="mt-2 flex items-center gap-3 p-2 rounded-[var(--radius)] border border-border bg-surface">
@@ -1934,60 +1629,15 @@ export function AdminWebsiteMediaPage({
               )}
 
               {mediaForm.mediaType === MediaType.VIDEO && mediaSourceMode === 'upload' && (
-                <FormField
-                  label={'ডিভাইস থেকে ভিডিও আপলোড করুন (MP4 / WebM / MOV)'}
-                  required
-                >
-                  <input
-                    key={`vid-upload-${mediaForm.id}-${mediaFileName ? 'filled' : 'empty'}`}
-                    type="file"
-                    accept="video/*"
+                <FormField label={'ভিডিও URL দিন (YouTube / Vimeo / সরাসরি MP4 লিংক)'} required>
+                  <Input
+                    value={mediaForm.mediaUrl}
                     onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      if (!file.type.startsWith('video/')) {
-                        setMediaError('শুধুমাত্র ভিডিও ফাইল (MP4, WebM, MOV) নির্বাচন করুন।');
-                        return;
-                      }
-                      setMediaFileName(file.name);
-                      setMediaError('');
-                      readVideoSource(file, (url, isBlob) => {
-                        setMediaForm((prev) => ({ ...prev, mediaUrl: url }));
-                        if (isBlob) {
-                          toast.info(
-                            'বড় ভিডিও ফাইল বর্তমান সেশনের জন্য সংযুক্ত হয়েছে। ব্যাকএন্ড যুক্ত হলে এটি ক্লাউডে আপলোড হবে।'
-                          );
-                        }
-                      });
+                      setMediaForm({ ...mediaForm, mediaUrl: e.target.value });
+                      if (mediaError) setMediaError('');
                     }}
-                    className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface file:text-foreground cursor-pointer"
+                    placeholder="https://www.youtube.com/watch?v=..."
                   />
-                  {mediaForm.mediaUrl && (
-                    <div className="mt-2 p-2.5 rounded-[var(--radius)] border border-border bg-surface space-y-2">
-                      <video
-                        src={mediaForm.mediaUrl}
-                        controls
-                        playsInline
-                        className="w-full max-h-44 rounded bg-black object-contain"
-                      />
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm text-foreground truncate">
-                          {mediaFileName || 'ভিডিও নির্বাচিত হয়েছে'}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setMediaForm((prev) => ({ ...prev, mediaUrl: '' }));
-                            setMediaFileName('');
-                          }}
-                        >
-                          <X className="w-3.5 h-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
                 </FormField>
               )}
 
@@ -2077,16 +1727,24 @@ export function AdminWebsiteMediaPage({
           <FormField label={'সংক্ষিপ্ত বিবরণ'}>
             <Textarea placeholder="সংক্ষিপ্ত বিবরণ লিখুন..." rows={3} value={pubForm.description} onChange={(e) => setPubForm({ ...pubForm, description: e.target.value })} />
           </FormField>
-          <FormField label={'পিডিএফ / ডকুমেন্ট লিংক বা ফাইল আপলোড (ঐচ্ছিক)'}>
+          <FormField label={'পিডিএফ / ডকুমেন্ট R2 আপলোড বা লিংক (ঐচ্ছিক)'}>
             <div className="space-y-2">
               <input
                 type="file"
                 accept=".pdf,application/pdf"
-                onChange={(e) => {
+                disabled={uploadingMedia}
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (file) readImageAsDataUrl(file, (url) => setPubForm((prev) => ({ ...prev, fileUrl: url })));
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'publications' }).unwrap();
+                    setPubForm((prev) => ({ ...prev, fileUrl: uploaded.url }));
+                    toast.success('প্রকাশনা PDF R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'PDF আপলোড ব্যর্থ হয়েছে।');
+                  }
                 }}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
               />
               <Input
                 value={pubForm.fileUrl.startsWith('data:') ? '' : pubForm.fileUrl}
@@ -2110,16 +1768,24 @@ export function AdminWebsiteMediaPage({
               )}
             </div>
           </FormField>
-          <FormField label={'কভার ছবি আপলোড বা লিংক (ঐচ্ছিক)'}>
+          <FormField label={'কভার ছবি R2 আপলোড বা লিংক (ঐচ্ছিক)'}>
             <div className="space-y-2">
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => {
+                disabled={uploadingMedia}
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (file) readImageAsDataUrl(file, (url) => setPubForm((prev) => ({ ...prev, coverImage: url })));
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'publications' }).unwrap();
+                    setPubForm((prev) => ({ ...prev, coverImage: uploaded.url }));
+                    toast.success('কভার ছবি R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                  }
                 }}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
               />
               <Input
                 value={pubForm.coverImage.startsWith('data:') ? '' : pubForm.coverImage}
@@ -2215,16 +1881,24 @@ export function AdminWebsiteMediaPage({
           <FormField label={'বিস্তারিত'}>
             <Textarea placeholder="বিস্তারিত লিখুন..." rows={3} value={achForm.description} onChange={(e) => setAchForm({ ...achForm, description: e.target.value })} />
           </FormField>
-          <FormField label={'ছবি আপলোড বা লিংক (ঐচ্ছিক)'}>
+          <FormField label={'ছবি R2 আপলোড বা লিংক (ঐচ্ছিক)'}>
             <div className="space-y-2">
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => {
+                disabled={uploadingMedia}
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (file) readImageAsDataUrl(file, (url) => setAchForm((prev) => ({ ...prev, image: url })));
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'achievements' }).unwrap();
+                    setAchForm((prev) => ({ ...prev, image: uploaded.url }));
+                    toast.success('অর্জনের ছবি R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                  }
                 }}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
               />
               <Input
                 value={achForm.image.startsWith('data:') ? '' : achForm.image}

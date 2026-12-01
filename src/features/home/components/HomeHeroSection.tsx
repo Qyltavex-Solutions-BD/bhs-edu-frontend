@@ -15,7 +15,8 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import type { MockDatabase } from '@/src/mocks/seed';
+import type { PublicWebsiteHomeData } from '@/src/features/content/api/content.api';
+import type { Exam, SchoolClass } from '@/src/types/entities';
 import { formatNumber } from '@/src/lib/formatters';
 import { getCampusPhoto } from '@/src/components/shared/Feedback';
 import { NoticeTickerBar } from '@/src/components/layout/PublicLayout';
@@ -52,7 +53,7 @@ const HERO_SLIDE_VARIANTS = {
 
 interface HomeHeroSectionProps {
   notices: import('@/src/types/entities').Notice[];
-  db: MockDatabase;
+  db: PublicWebsiteHomeData & { exams?: Exam[]; classes?: SchoolClass[] };
 }
 
 export function HomeHeroSection({ db, notices }: HomeHeroSectionProps) {
@@ -79,7 +80,7 @@ export function HomeHeroSection({ db, notices }: HomeHeroSectionProps) {
     const fallbackSlides = [
       {
         id: 'slide-heritage',
-        title: db.schoolProfile.name || 'ভোজেশ্বর উচ্চ বিদ্যালয়',
+        title: db.schoolProfile?.name || 'ভোজেশ্বর উচ্চ বিদ্যালয়',
         subtitle: '১৯৭৮ সাল থেকে শরীয়তপুরের নড়িয়া উপজেলার ভোজেশ্বরে ঐতিহ্য, শৃঙ্খলা ও মানসম্মত মাধ্যমিক শিক্ষার আলোকবর্তিকা।',
         image: 'campus-heritage',
         link: '/about',
@@ -277,7 +278,7 @@ export function HomeHeroSection({ db, notices }: HomeHeroSectionProps) {
   const safeSlideIdx = slideIndex % Math.max(1, heroSlides.length);
   const currentSlide = heroSlides[safeSlideIdx];
   const currentHeroPhoto = getCampusPhoto(currentSlide?.image);
-  const yearsSinceEst = 2026 - (db.schoolProfile.establishedYear ?? 1978);
+  const yearsSinceEst = 2026 - (db.schoolProfile?.establishedYear ?? 1978);
 
   return (
     <div>
@@ -319,13 +320,13 @@ export function HomeHeroSection({ db, notices }: HomeHeroSectionProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end w-full">
             <div className="lg:col-span-8 space-y-5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-white/85 tabular-nums">
-                <span className="font-semibold tracking-wider text-white">BHS</span>
+                <span className="font-semibold tracking-wider text-white">{db.schoolProfile?.schoolCode ?? 'BHS'}</span>
                 <span className="text-white/40" aria-hidden="true">·</span>
-                <span>{'স্থাপিত: ১৯৭৮ খ্রি.'}</span>
+                <span>{`স্থাপিত: ${db.schoolProfile?.establishedYear ?? 1978} খ্রি.`}</span>
                 <span className="text-white/40" aria-hidden="true">·</span>
-                <span>EIIN: {db.schoolProfile.eiin ?? '113587'}</span>
+                <span>EIIN: {db.schoolProfile?.eiin ?? '113587'}</span>
                 <span className="text-white/40" aria-hidden="true">·</span>
-                <span>{'ভোজেশ্বর, নড়িয়া, শরীয়তপুর'}</span>
+                <span>{db.contactInfo?.address || db.schoolProfile?.address || 'ভোজেশ্বর, নড়িয়া, শরীয়তপুর'}</span>
               </div>
 
               <AnimatePresence initial={false} mode="wait">
@@ -338,11 +339,11 @@ export function HomeHeroSection({ db, notices }: HomeHeroSectionProps) {
                   className="space-y-3.5"
                 >
                   <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.15] tracking-tight text-white drop-shadow-xs">
-                    {currentSlide?.title ?? db.schoolProfile.name}
+                    {currentSlide?.title ?? db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
                   </h1>
                   <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-xl">
                     <span className="text-white font-semibold">
-                      “{db.schoolProfile.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}”
+                      “{db.schoolProfile?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}”
                     </span>{' '}
                     — {currentSlide?.subtitle}
                   </p>

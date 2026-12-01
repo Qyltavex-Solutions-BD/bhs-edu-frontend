@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   Images,
   Link2,
+  Lock,
   Pencil,
   Plus,
   Save,
@@ -26,14 +27,13 @@ import {
 } from 'lucide-react';
 import {
   useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
-  useReorderCmsItemsMutation,
+  useGetAdminCmsBundleQuery,
   useToggleCmsItemMutation,
-  useUpdateAdmissionContentMutation,
-  useUpdateContactInfoMutation,
-  useUpdateSchoolProfileMutation,
+  useUpdateCmsProfileMutation,
+  useUploadCmsMediaMutation,
   useUpsertCmsItemMutation,
 } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   getCampusPhoto,
@@ -75,29 +75,6 @@ import type {
   SchoolFacility,
   WebsiteBanner,
 } from '@/src/types/entities';
-
-function readImageAsDataUrl(file: File, onLoaded: (url: string) => void) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') onLoaded(reader.result);
-  };
-  reader.readAsDataURL(file);
-}
-
-const MAX_VIDEO_DATA_URL_BYTES = 10 * 1024 * 1024; // 10 MB
-
-function readVideoSource(file: File, onLoaded: (url: string, isBlob: boolean) => void) {
-  if (file.size <= MAX_VIDEO_DATA_URL_BYTES) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') onLoaded(reader.result, false);
-    };
-    reader.readAsDataURL(file);
-  } else {
-    const objectUrl = URL.createObjectURL(file);
-    onLoaded(objectUrl, true);
-  }
-}
 
 function isValidMediaUrl(value: string, allowRelative = false): boolean {
   const trimmed = value.trim();
@@ -144,8 +121,9 @@ export function AdminWebsiteAboutPage({
 }: {
   defaultTab?: 'history' | 'mission' | 'leadership' | 'committee' | 'facilities';
 }) {
-  const { data: db, isLoading } = useGetBootstrapQuery();
-  const [updateProfile, { isLoading: savingMission }] = useUpdateSchoolProfileMutation();
+  const { data: db, isLoading } = useGetAdminCmsBundleQuery();
+  const [updateProfile, { isLoading: savingMission }] = useUpdateCmsProfileMutation();
+  const [uploadCmsMedia, { isLoading: uploadingMedia }] = useUploadCmsMediaMutation();
   const [upsertCms, { isLoading: saving }] = useUpsertCmsItemMutation();
   const [deleteCms] = useDeleteCmsItemMutation();
   const [toggleCms] = useToggleCmsItemMutation();
@@ -160,7 +138,7 @@ export function AdminWebsiteAboutPage({
   const [contentModalOpen, setContentModalOpen] = useState(false);
   const [contentForm, setContentForm] = useState({
     id: '',
-    type: InstitutionContentType.HISTORY,
+    type: InstitutionContentType.INFRASTRUCTURE,
     title: '',
     description: '',
     isPublished: true,
@@ -199,7 +177,7 @@ export function AdminWebsiteAboutPage({
   });
 
   useEffect(() => {
-    if (!db) return;
+    if (!db?.schoolProfile) return;
     setMission(db.schoolProfile.mission ?? '');
     setVision(db.schoolProfile.vision ?? '');
     setDescription(db.schoolProfile.description ?? '');
@@ -209,14 +187,22 @@ export function AdminWebsiteAboutPage({
 
   const handleSaveMission = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateProfile({ mission: mission.trim(), vision: vision.trim(), description: description.trim() }).unwrap();
-    toast.success('লক্ষ্য ও দৃষ্টিভঙ্গি সফলভাবে সংরক্ষিত হয়েছে।');
+    try {
+      await updateProfile({
+        mission: mission.trim() || null,
+        vision: vision.trim() || null,
+        description: description.trim() || null,
+      }).unwrap();
+      toast.success('লক্ষ্য ও দৃষ্টিভঙ্গি সফলভাবে সংরক্ষিত হয়েছে।');
+    } catch (error) {
+      toast.error((error as { message?: string }).message ?? 'সংরক্ষণে সমস্যা হয়েছে।');
+    }
   };
 
   const openContentEditor = (c?: InstitutionContent) => {
     setContentForm({
       id: c?.id ?? '',
-      type: c?.type ?? InstitutionContentType.HISTORY,
+      type: c?.type ?? InstitutionContentType.INFRASTRUCTURE,
       title: c?.title ?? '',
       description: c?.description ?? '',
       isPublished: c?.isPublished ?? true,
@@ -288,44 +274,59 @@ export function AdminWebsiteAboutPage({
 
       {tab === 'history' && (
         <div className="space-y-4">
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {'বিদ্যালয়ের ইতিহাস (HISTORY) ও ঐতিহ্য (TRADITION) স্থায়ী দলিল হিসেবে সংরক্ষিত। অবকাঠামো ও পরিচিতি অনুচ্ছেদ এখান থেকে যুক্ত বা সম্পাদনা করুন।'}
+            </p>
             <Button variant="primary" size="sm" onClick={() => openContentEditor()}>
               <Plus className="w-4 h-4" />
               {'নতুন অনুচ্ছেদ যুক্ত করুন'}
             </Button>
           </div>
           <div className="grid gap-4">
-            {db.institutionContents.map((c) => (
-              <Card key={c.id} className="p-5 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <StatusBadge enumName="InstitutionContentType" value={c.type} />
-                    <h3 className="text-base font-bold text-foreground">{c.title}</h3>
+            {db.institutionContents.map((c) => {
+              const isLockedDoc =
+                c.type === InstitutionContentType.HISTORY ||
+                c.type === InstitutionContentType.TRADITION;
+              return (
+                <Card key={c.id} className="p-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <StatusBadge enumName="InstitutionContentType" value={c.type} />
+                      <h3 className="text-base font-bold text-foreground">{c.title}</h3>
+                    </div>
+                    {isLockedDoc ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                        <Lock className="w-3.5 h-3.5" />
+                        {'স্থায়ী দলিল (Fixed)'}
+                      </span>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={c.isPublished}
+                          onChange={() => toggleCms({ collection: 'institutionContents', id: c.id, field: 'isPublished' })}
+                          label={c.isPublished ? 'প্রকাশিত' : 'খসড়া'}
+                        />
+                        <Button variant="outline" size="sm" onClick={() => openContentEditor(c)}>
+                          <Pencil className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={async () => {
+                            await deleteCms({ collection: 'institutionContents', id: c.id }).unwrap();
+                            toast.success('কনটেন্ট মুছে ফেলা হয়েছে।');
+                          }}
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={c.isPublished}
-                      onChange={() => toggleCms({ collection: 'institutionContents', id: c.id, field: 'isPublished' })}
-                      label={c.isPublished ? 'প্রকাশিত' : 'খসড়া'}
-                    />
-                    <Button variant="outline" size="sm" onClick={() => openContentEditor(c)}>
-                      <Pencil className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={async () => {
-                        await deleteCms({ collection: 'institutionContents', id: c.id }).unwrap();
-                        toast.success('কনটেন্ট মুছে ফেলা হয়েছে।');
-                      }}
-                    >
-                      <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">{c.description}</p>
-              </Card>
-            ))}
+                  <p className="text-sm text-muted-foreground leading-relaxed">{c.description}</p>
+                </Card>
+              );
+            })}
           </div>
         </div>
       )}
@@ -365,7 +366,7 @@ export function AdminWebsiteAboutPage({
                   <div className="flex items-center gap-3.5">
                     {m.photo ? (
                       <img
-                        src={m.photo}
+                        src={resolveMediaUrl(m.photo)}
                         alt={m.personName}
                         referrerPolicy="no-referrer"
                         className="w-14 h-14 rounded-full object-cover object-top border border-border shrink-0"
@@ -541,8 +542,6 @@ export function AdminWebsiteAboutPage({
               value={contentForm.type}
               onChange={(e) => setContentForm({ ...contentForm, type: e.target.value as InstitutionContentType })}
             >
-              <option value={InstitutionContentType.HISTORY}>{'ইতিহাস'}</option>
-              <option value={InstitutionContentType.TRADITION}>{'ঐতিহ্য'}</option>
               <option value={InstitutionContentType.INFRASTRUCTURE}>{'অবকাঠামো'}</option>
               <option value={InstitutionContentType.INTRODUCTION}>{'পরিচিতি'}</option>
             </Select>
@@ -605,23 +604,40 @@ export function AdminWebsiteAboutPage({
                 <option value={LeadershipType.CHAIRMAN}>{'সভাপতি (ম্যানেজিং কমিটি)'}</option>
               </Select>
             </FormField>
-            <FormField label={'পোর্ট্রেট ছবি আপলোড'}>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) readImageAsDataUrl(file, (url) => setLeaderForm((prev) => ({ ...prev, photo: url })));
-                }}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
-              />
+            <FormField label={'পোর্ট্রেট ছবি আপলোড (R2 স্টোরেজ)'}>
+              <div className="space-y-2">
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingMedia}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const uploaded = await uploadCmsMedia({ file, folder: 'leadership' }).unwrap();
+                      setLeaderForm((prev) => ({ ...prev, photo: uploaded.url }));
+                      toast.success('পোর্ট্রেট ছবি R2-তে আপলোড হয়েছে।');
+                    } catch (error) {
+                      toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                    }
+                  }}
+                  className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+                />
+                {leaderForm.photo && (
+                  <img
+                    src={resolveMediaUrl(leaderForm.photo)}
+                    alt="Leader preview"
+                    className="h-12 w-12 rounded-full object-cover object-top border border-border"
+                  />
+                )}
+              </div>
             </FormField>
           </div>
           <FormField label={'সম্পূর্ণ বাণী'} required>
             <Textarea placeholder="সম্পূর্ণ বাণী লিখুন..." rows={6} value={leaderForm.message} onChange={(e) => setLeaderForm({ ...leaderForm, message: e.target.value })} />
           </FormField>
           <div className="flex justify-end">
-            <Button type="submit" variant="primary" disabled={saving}>
+            <Button type="submit" variant="primary" disabled={saving || uploadingMedia}>
               <Save className="w-4 h-4" /> {'বাণী সংরক্ষণ করুন'}
             </Button>
           </div>
@@ -662,19 +678,36 @@ export function AdminWebsiteAboutPage({
           <FormField label={'ফোন নম্বর'}>
             <Input placeholder="মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)" value={committeeForm.phone} onChange={(e) => setCommitteeForm({ ...committeeForm, phone: e.target.value })} />
           </FormField>
-          <FormField label={'সদস্যের ছবি আপলোড'}>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) readImageAsDataUrl(file, (url) => setCommitteeForm((prev) => ({ ...prev, photo: url })));
-              }}
-              className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
-            />
+          <FormField label={'সদস্যের ছবি আপলোড (R2 স্টোরেজ)'}>
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploadingMedia}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'committee' }).unwrap();
+                    setCommitteeForm((prev) => ({ ...prev, photo: uploaded.url }));
+                    toast.success('সদস্যের ছবি R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                  }
+                }}
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+              />
+              {committeeForm.photo && (
+                <img
+                  src={resolveMediaUrl(committeeForm.photo)}
+                  alt="Committee preview"
+                  className="h-12 w-12 rounded-full object-cover object-top border border-border"
+                />
+              )}
+            </div>
           </FormField>
           <div className="flex justify-end">
-            <Button type="submit" variant="primary" disabled={saving}>
+            <Button type="submit" variant="primary" disabled={saving || uploadingMedia}>
               <Save className="w-4 h-4" /> {'সংরক্ষণ করুন'}
             </Button>
           </div>

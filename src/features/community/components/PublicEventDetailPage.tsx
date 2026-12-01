@@ -31,7 +31,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -59,7 +59,7 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicEventDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
   const ev = db?.events.find((e) => e.id === id);
   if (!ev || !db) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
@@ -136,7 +136,7 @@ export function PublicEventDetailPage() {
                 <div>
                   <dt className="font-semibold text-foreground">{'স্থান'}</dt>
                   <dd className="text-muted-foreground mt-0.5">
-                    {'ভোজেশ্বর উচ্চ বিদ্যালয় প্রাঙ্গণ, নড়িয়া, শরীয়তপুর'}
+                    {ev.venue || 'ভোজেশ্বর উচ্চ বিদ্যালয় প্রাঙ্গণ, নড়িয়া, শরীয়তপুর'}
                   </dd>
                 </div>
               </div>
@@ -145,7 +145,7 @@ export function PublicEventDetailPage() {
                 <div>
                   <dt className="font-semibold text-foreground">{'যোগাযোগ'}</dt>
                   <dd className="text-muted-foreground tabular-nums mt-0.5">
-                    {db.contactInfo.phone}
+                    {db.contactInfo?.phone}
                   </dd>
                 </div>
               </div>

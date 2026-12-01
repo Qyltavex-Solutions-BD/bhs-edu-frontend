@@ -31,7 +31,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -58,7 +58,7 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicEventsListPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
 
   const sortedEvents = [...db.events]

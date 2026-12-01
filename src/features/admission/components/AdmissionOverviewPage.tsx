@@ -12,7 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatBdt, formatDateLong } from '@/src/lib/formatters';
 import { LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
 import { Button, Card, Input } from '@/src/components/ui/primitives';
@@ -33,8 +33,9 @@ import {
 import { buildDefaultAdmissionValues } from '@/src/features/admission/mappers';
 
 export function AdmissionOverviewPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (!db.admissionContent) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
 
   const adm = db.admissionContent;
   const isAdmissionOpen = (adm.admissionStatus ?? 'OPEN') === 'OPEN';

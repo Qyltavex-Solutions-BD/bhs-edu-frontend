@@ -31,7 +31,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -58,22 +58,14 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicGalleryListPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('ALL');
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
 
   const published = db.galleries.filter((g) => g.isPublished);
-  const activeManagedCategories = [...(db.galleryCategories ?? [])]
-    .filter((c) => c.isActive)
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((c) => c.name.trim())
-    .filter(Boolean);
   const categories = Array.from(
-    new Set([
-      ...activeManagedCategories,
-      ...published.map((g) => (g.category ?? '').trim()).filter(Boolean),
-    ])
+    new Set(published.map((g) => (g.category ?? '').trim()).filter(Boolean))
   );
 
   const filtered = published.filter((gal) => {

@@ -43,8 +43,10 @@ export interface EventCategory {
 export interface Event {
   id: string;
   categoryId: string;
+  category?: EventCategory;
   title: string;
   description?: string | null;
+  venue?: string | null;
   startDate: string;
   endDate?: string | null;
   image?: string | null;

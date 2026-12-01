@@ -19,7 +19,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -38,7 +38,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutLeadershipPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
 
   const published = db.leadershipMessages.filter((m) => m.isPublished);
@@ -96,7 +96,7 @@ export function AboutLeadershipPage() {
                   <span>{'সম্পূর্ণ বাণী পড়ুন'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <span className="text-sm text-muted-foreground">{db.schoolProfile.schoolCode ?? 'BHS'}</span>
+                <span className="text-sm text-muted-foreground">{db.schoolProfile?.schoolCode ?? 'BHS'}</span>
               </div>
             </Card>
           );

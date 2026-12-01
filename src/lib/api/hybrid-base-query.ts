@@ -164,7 +164,11 @@ export const hybridBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async
     request.url.startsWith(path)
   );
 
-  const requireLiveApi = /^\/(?:notifications|notices|auth|academic|staff|attendance|admin|users|audit-logs|finance|examination|institution|digital-education)(?:[/?]|$)/.test(request.url);
+  const requireLiveApi =
+    /^\/(?:notifications|notices|auth|academic|staff|attendance|admin|users|audit-logs|finance|examination|institution|digital-education|quick-links|public\/website)(?:[/?]|$)/.test(
+      request.url
+    ) ||
+    /^\/cms\/(?!toggle$|upsert$|delete$|reorder$)/.test(request.url);
 
   if (!requireLiveApi && (useMockApi || request.url === '/bootstrap')) {
     const mockResult = await handleMockRequest(request.url, method, request.body);

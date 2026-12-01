@@ -12,7 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatBdt, formatDateLong } from '@/src/lib/formatters';
 import { LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
 import { Button, Card, Input } from '@/src/components/ui/primitives';
@@ -33,7 +33,8 @@ import {
 import { buildDefaultAdmissionValues } from '@/src/features/admission/mappers';
 
 export function AdmissionRequirementsPage() {
-  const docs = [
+  const { data: db } = useGetPublicWebsiteHomeQuery();
+  const defaultDocs = [
     'শিক্ষার্থীর ১৭ ডিজিটের অনলাইন জন্ম নিবন্ধন সনদের ফটোকপি (বাংলা ও ইংরেজি — প্রথম ৪ ডিজিট জন্মসালের সাথে সামঞ্জস্যপূর্ণ)',
     'পিতা ও মাতার (অথবা উভয়েই মৃত হলে বৈধ অভিভাবকের) জাতীয় পরিচয়পত্রের (NID) ফটোকপি',
     'শিক্ষার্থীর সদ্য তোলা ২ কপি পাসপোর্ট সাইজ রঙিন ছবি (অনলাইন আবেদনে ১ কপি আপলোড আবশ্যক)',
@@ -41,6 +42,8 @@ export function AdmissionRequirementsPage() {
     '১০ম শ্রেণিতে ভর্তির জন্য শিক্ষা বোর্ডের অনুমোদিত e-TC অর্ডার ও ৯ম শ্রেণির বোর্ড রেজিস্ট্রেশন কার্ডের কপি বাধ্যতামূলক',
     'অভিভাবকের সচল ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর (SMS ও জরুরি যোগাযোগের জন্য)',
   ];
+  const reqDocs = db?.admissionContent?.requiredDocuments;
+  const docs = Array.isArray(reqDocs) && reqDocs.length > 0 ? reqDocs : defaultDocs;
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">
       <PageHeader

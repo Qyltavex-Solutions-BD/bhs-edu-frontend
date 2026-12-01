@@ -12,7 +12,8 @@ import {
   FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatBdt, formatDateLong } from '@/src/lib/formatters';
 import { LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
 import { Button, Card, Input } from '@/src/components/ui/primitives';
@@ -33,20 +34,31 @@ import {
 import { buildDefaultAdmissionValues } from '@/src/features/admission/mappers';
 
 export function AdmissionDownloadFormPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (!db.admissionContent) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
 
   const adm = db.admissionContent;
+  const pdfHref = adm.formPdfUrl && !adm.formPdfUrl.startsWith('#') ? resolveMediaUrl(adm.formPdfUrl) : '';
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex items-center justify-between no-print">
+      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <PageHeader
           title={'মুদ্রণযোগ্য ভর্তি ফরম (১৩-দফা)'}
           description={'সরাসরি A4 কাগজে প্রিন্ট করে বিদ্যালয় অফিসে জমা দিন অথবা অনলাইনে আবেদন করুন।'}
         />
-        <Button variant="primary" onClick={triggerPrint}>
-          <Printer className="w-4 h-4" /> {'প্রিন্ট / পিডিএফ'}
-        </Button>
+        <div className="flex items-center gap-2">
+          {pdfHref && (
+            <a href={pdfHref} target="_blank" rel="noopener noreferrer">
+              <Button variant="outline">
+                <Download className="w-4 h-4" /> {'PDF ডাউনলোড'}
+              </Button>
+            </a>
+          )}
+          <Button variant="primary" onClick={triggerPrint}>
+            <Printer className="w-4 h-4" /> {'প্রিন্ট / পিডিএফ'}
+          </Button>
+        </div>
       </div>
 
       <Card className="print-sheet p-8 space-y-5">

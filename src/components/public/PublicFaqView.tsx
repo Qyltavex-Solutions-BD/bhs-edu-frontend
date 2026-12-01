@@ -20,7 +20,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteLayoutQuery } from '@/src/store/api';
 import { formatNumber } from '@/src/lib/formatters';
 import { Button, Card } from '@/src/components/ui/primitives';
 import { cn } from '@/src/lib/utils/cn';
@@ -292,7 +292,7 @@ const QUICK_HELP_LINKS = [
 ];
 
 export function PublicFaqView() {
-  const { data: db } = useGetBootstrapQuery();
+  const { data: db } = useGetPublicWebsiteLayoutQuery();
   const [activeCategory, setActiveCategory] = useState<FaqCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
@@ -599,7 +599,7 @@ export function PublicFaqView() {
                   {'রবিবার – বৃহস্পতিবার, সকাল ১০:০০ – বিকাল ৪:০০'}
                 </span>
               </p>
-              {db?.contactInfo.phone && (
+              {db?.contactInfo?.phone && (
                 <a
                   href={`tel:${db.contactInfo.phone.replace(/\s+/g, '')}`}
                   className="flex items-center gap-2.5 text-foreground font-semibold hover:text-primary tabular-nums transition-colors"
@@ -608,7 +608,7 @@ export function PublicFaqView() {
                   <span>{db.contactInfo.phone}</span>
                 </a>
               )}
-              {db?.contactInfo.email && (
+              {db?.contactInfo?.email && (
                 <a
                   href={`mailto:${db.contactInfo.email}`}
                   className="flex items-center gap-2.5 text-muted-foreground hover:text-primary transition-colors"
@@ -617,7 +617,7 @@ export function PublicFaqView() {
                   <span>{db.contactInfo.email}</span>
                 </a>
               )}
-              {db?.contactInfo.address && (
+              {db?.contactInfo?.address && (
                 <p className="flex items-start gap-2.5 text-muted-foreground leading-relaxed">
                   <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <span>{db.contactInfo.address}</span>
@@ -667,10 +667,10 @@ export function PublicFaqView() {
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div className="text-sm text-muted-foreground leading-relaxed">
               <p className="font-semibold text-foreground">
-                {db?.schoolProfile.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
+                {db?.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
               </p>
               <p className="mt-0.5 tabular-nums text-sm">
-                {`EIIN: ${db?.schoolProfile.eiin ?? '113587'} · স্থাপিত: ১৯৭৮ খ্রি. · ৬ষ্ঠ–১০ম শ্রেণি`}
+                {`EIIN: ${db?.schoolProfile?.eiin ?? '113587'} · স্থাপিত: ১৯৭৮ খ্রি. · ৬ষ্ঠ–১০ম শ্রেণি`}
               </p>
             </div>
           </div>

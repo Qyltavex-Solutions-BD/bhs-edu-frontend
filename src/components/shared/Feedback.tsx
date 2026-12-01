@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertCircle, Inbox, RefreshCw, Info } from 'lucide-react';
 import { Button, Card, Modal, Skeleton } from '@/src/components/ui/primitives';
 import { cn } from '@/src/lib/utils/cn';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 
 /**
  * Generated high-resolution institutional photography assets stored locally in /images/.
@@ -75,10 +76,11 @@ export function getCampusPhoto(variant?: string | null) {
     (variant.startsWith('/') ||
       variant.startsWith('http://') ||
       variant.startsWith('https://') ||
+      variant.startsWith('blob:') ||
       variant.startsWith('data:'))
   ) {
     return {
-      src: variant,
+      src: resolveMediaUrl(variant),
       altBn: 'ভোজেশ্বর উচ্চ বিদ্যালয় গ্যালারি ছবি',
       altEn: 'Bhojeshwar High School gallery photo',
       fallbackBg: '#1E293B',
@@ -93,8 +95,8 @@ export const LEADERSHIP_PORTRAITS = {
 } as const;
 
 export function getLeadershipPortrait(photo?: string | null, type?: string | null): string {
-  if (photo && (photo.startsWith('/') || photo.startsWith('http') || photo.startsWith('data:'))) {
-    return photo;
+  if (photo && (photo.startsWith('/') || photo.startsWith('http') || photo.startsWith('blob:') || photo.startsWith('data:'))) {
+    return resolveMediaUrl(photo);
   }
   if (type === 'CHAIRMAN') return LEADERSHIP_PORTRAITS.CHAIRMAN;
   return LEADERSHIP_PORTRAITS.PRINCIPAL;
@@ -114,8 +116,8 @@ export function getStaffPortrait(
   gender?: string | null,
   staffId?: string | null
 ): string {
-  if (photo && (photo.startsWith('/') || photo.startsWith('http') || photo.startsWith('data:'))) {
-    return photo;
+  if (photo && (photo.startsWith('/') || photo.startsWith('http') || photo.startsWith('blob:') || photo.startsWith('data:'))) {
+    return resolveMediaUrl(photo);
   }
   const byId: Record<string, string> = {
     'staff-1': STAFF_PORTRAITS.headteacher,
@@ -152,8 +154,8 @@ export function getCommitteePortrait(
   memberId?: string | null,
   designation?: string | null
 ): string {
-  if (photo && (photo.startsWith('/') || photo.startsWith('http') || photo.startsWith('data:'))) {
-    return photo;
+  if (photo && (photo.startsWith('/') || photo.startsWith('http') || photo.startsWith('blob:') || photo.startsWith('data:'))) {
+    return resolveMediaUrl(photo);
   }
   const byId: Record<string, string> = {
     'mc-1': COMMITTEE_PORTRAITS.chairman,
@@ -183,8 +185,8 @@ export const NEWS_PHOTOS = {
 } as const;
 
 export function getNewsPhoto(image?: string | null, itemId?: string | null): string {
-  if (image && (image.startsWith('/') || image.startsWith('http') || image.startsWith('data:'))) {
-    return image;
+  if (image && (image.startsWith('/') || image.startsWith('http') || image.startsWith('blob:') || image.startsWith('data:'))) {
+    return resolveMediaUrl(image);
   }
   if (image && CAMPUS_PHOTOS[image]) {
     return CAMPUS_PHOTOS[image].src;

@@ -20,7 +20,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -39,7 +39,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutOverviewPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   useEffect(() => {
     if (isLoading || typeof window === 'undefined') return;
     if (window.location.hash === '#mission-vision') {
@@ -53,7 +53,7 @@ export function AboutOverviewPage() {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-8">
       <PageHeader
         title={'বিদ্যালয় পরিচিতি'}
-        description={db.schoolProfile.address}
+        description={db.schoolProfile?.address ?? 'ভোজেশ্বর, নড়িয়া, শরীয়তপুর।'}
       />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-5">
@@ -61,32 +61,32 @@ export function AboutOverviewPage() {
             <div className="flex items-center gap-4">
               <SchoolEmblem size={64} />
               <div>
-                <h2 className="text-xl font-bold text-primary">{db.schoolProfile.name}</h2>
+                <h2 className="text-xl font-bold text-primary">{db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}</h2>
                 <p className="text-sm text-muted-foreground tabular-nums">
-                  {db.schoolProfile.name} · EIIN: {formatYear(Number(db.schoolProfile.eiin || 113587), 'bn')} · কোড: {db.schoolProfile.schoolCode} · স্থাপিত{' '}
-                  {formatYear(db.schoolProfile.establishedYear, 'bn')}
+                  {db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'} · EIIN: {formatYear(Number(db.schoolProfile?.eiin || 113587), 'bn')} · কোড: {db.schoolProfile?.schoolCode ?? 'BHS'} · স্থাপিত{' '}
+                  {formatYear(db.schoolProfile?.establishedYear ?? 1978, 'bn')}
                 </p>
               </div>
             </div>
-            <p className="text-base text-foreground/90 leading-relaxed">{db.schoolProfile.description}</p>
+            <p className="text-base text-foreground/90 leading-relaxed">{db.schoolProfile?.description}</p>
             <p className="text-sm font-medium text-primary pt-3 border-t border-border">
-              {'মূলমন্ত্র:'} “{db.schoolProfile.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}”
+              {'মূলমন্ত্র:'} “{db.schoolProfile?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}”
             </p>
           </Card>
 
           <section id="mission-vision" className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className="p-6 space-y-2.5">
               <h3 className="text-lg font-bold text-primary">{'আমাদের লক্ষ্য'}</h3>
-              <p className="text-base text-muted-foreground leading-relaxed">{db.schoolProfile.mission}</p>
+              <p className="text-base text-muted-foreground leading-relaxed">{db.schoolProfile?.mission}</p>
             </Card>
             <Card className="p-6 space-y-2.5">
               <h3 className="text-lg font-bold text-primary">{'আমাদের দৃষ্টিভঙ্গি'}</h3>
-              <p className="text-base text-muted-foreground leading-relaxed">{db.schoolProfile.vision}</p>
+              <p className="text-base text-muted-foreground leading-relaxed">{db.schoolProfile?.vision}</p>
             </Card>
           </section>
         </div>
         <div className="lg:col-span-5 space-y-4">
-          <InstitutionalArtwork variant="campus-heritage" title={db.schoolProfile.name} subtitle="স্থাপিত ১৯৭৮ · ভোজেশ্বর উচ্চ বিদ্যালয়" className="h-56" />
+          <InstitutionalArtwork variant="campus-heritage" title={db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'} subtitle="স্থাপিত ১৯৭৮ · ভোজেশ্বর উচ্চ বিদ্যালয়" className="h-56" />
           <Card className="p-5 space-y-3">
             <h3 className="text-base font-bold text-foreground">{'সম্পর্কিত বিভাগ'}</h3>
             <div className="grid grid-cols-2 gap-2.5 text-sm">

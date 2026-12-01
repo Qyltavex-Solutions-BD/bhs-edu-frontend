@@ -31,7 +31,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -60,7 +61,7 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicGalleryDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
   const gal = db.galleries.find((g) => g.id === id && g.isPublished);
   if (!gal) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
@@ -104,7 +105,7 @@ export function PublicGalleryDetailPage() {
                   ) : isDirectVideo ? (
                     <div className="aspect-video w-full bg-black">
                       <video
-                        src={m.mediaUrl}
+                        src={resolveMediaUrl(m.mediaUrl)}
                         controls
                         playsInline
                         className="w-full h-full object-contain"
@@ -114,7 +115,7 @@ export function PublicGalleryDetailPage() {
                     <div className="h-60 bg-surface-muted/70 flex flex-col items-center justify-center gap-3 p-6 text-center">
                       <Film className="w-10 h-10 text-primary" />
                       <a
-                        href={m.mediaUrl}
+                        href={resolveMediaUrl(m.mediaUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"

@@ -25,13 +25,10 @@ import {
   X,
 } from 'lucide-react';
 import {
-  useCreateNoticeMutation,
-  useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
+  useGetAdminCmsBundleQuery,
   useReorderCmsItemsMutation,
   useToggleCmsItemMutation,
   useUpdateAdmissionContentMutation,
-  useUpsertCmsItemMutation,
 } from '@/src/store/api';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import { exportToCsv, triggerPrint } from '@/src/lib/utils/cn';
@@ -56,9 +53,11 @@ import {
 import { LibraryDistributionType, NoticeStatus, ResourceType } from '@/src/types/enums';
 import type { Notice, NoticeAttachmentType } from '@/src/types/entities';
 
+const toDateInput = (value?: string | null) => (value ? String(value).slice(0, 10) : '');
+
 // 7.11 Library
 export function AdminWebsiteCmsPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetAdminCmsBundleQuery();
   const [toggleCms] = useToggleCmsItemMutation();
   const [reorderCms] = useReorderCmsItemsMutation();
   const [updateAdmission, { isLoading: savingAdmission }] = useUpdateAdmissionContentMutation();
@@ -86,13 +85,13 @@ export function AdminWebsiteCmsPage() {
       admissionStatus: a.admissionStatus ?? 'OPEN',
       showOnHomepage: a.showOnHomepage ?? true,
       academicSession: a.academicSession ?? '২০২৭',
-      bannerTitle: a.bannerTitle ?? a.title,
+      bannerTitle: a.bannerTitle ?? a.title ?? '',
       bannerSubtitle: a.bannerSubtitle ?? '',
       eligibleClasses: a.eligibleClasses ?? '',
-      startDate: a.startDate ?? '',
-      endDate: a.endDate ?? '',
-      admissionTestDate: a.admissionTestDate ?? '',
-      applicationFee: a.applicationFee ?? 200,
+      startDate: toDateInput(a.startDate),
+      endDate: toDateInput(a.endDate),
+      admissionTestDate: toDateInput(a.admissionTestDate),
+      applicationFee: Number(a.applicationFee ?? 200),
       helplinePhone: a.helplinePhone ?? '',
     });
   }, [db?.admissionContent]);
@@ -354,12 +353,12 @@ export function AdminWebsiteCmsPage() {
             <h4 className="text-base font-bold text-foreground">
               {'প্রিন্টেড ভর্তি ফরমের অফিসিয়াল ১৩-দফা ফিল্ড রেফারেন্স'}
             </h4>
-            <p>{db.admissionContent.studentNameNotice}</p>
-            <p>{db.admissionContent.fatherInfoNotice}</p>
-            <p>{db.admissionContent.motherInfoNotice}</p>
-            <p>{db.admissionContent.classesAndSections}</p>
-            <p>{db.admissionContent.availableGroups}</p>
-            <p>{db.admissionContent.optionalSubjects}</p>
+            <p>{db.admissionContent?.studentNameNotice}</p>
+            <p>{db.admissionContent?.fatherInfoNotice}</p>
+            <p>{db.admissionContent?.motherInfoNotice}</p>
+            <p>{db.admissionContent?.classesAndSections}</p>
+            <p>{db.admissionContent?.availableGroups}</p>
+            <p>{db.admissionContent?.optionalSubjects}</p>
           </Card>
         </div>
       )}

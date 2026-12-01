@@ -31,7 +31,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteLayoutQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -58,7 +58,7 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicContactPage() {
-  const { data: db } = useGetBootstrapQuery();
+  const { data: db } = useGetPublicWebsiteLayoutQuery();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [msg, setMsg] = useState('');
@@ -79,26 +79,26 @@ export function PublicContactPage() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <PageHeader title={'যোগাযোগ'} description={db?.contactInfo.address} />
+      <PageHeader title={'যোগাযোগ'} description={db?.contactInfo?.address ?? undefined} />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="lg:col-span-5 p-6 space-y-4">
           <h2 className="text-lg font-bold text-foreground">{'বিদ্যালয় অফিস'}</h2>
           <p className="flex items-start gap-2.5 text-base text-muted-foreground">
             <MapPin className="w-4 h-4 text-primary shrink-0 mt-1" />
-            <span>{db?.contactInfo.address}</span>
+            <span>{db?.contactInfo?.address}</span>
           </p>
           <p className="flex items-center gap-2.5 text-base text-muted-foreground tabular-nums">
             <Phone className="w-4 h-4 text-primary shrink-0" />
-            <span>{db?.contactInfo.phone}</span>
+            <span>{db?.contactInfo?.phone}</span>
           </p>
           <p className="flex items-center gap-2.5 text-base text-muted-foreground">
             <Mail className="w-4 h-4 text-primary shrink-0" />
-            <span>{db?.contactInfo.email}</span>
+            <span>{db?.contactInfo?.email}</span>
           </p>
           <p className="text-sm text-muted-foreground pt-3 border-t border-border">
             {'অফিস সময়: রবিবার – বৃহস্পতিবার, সকাল ১০:০০ থেকে বিকাল ৪:০০ (শুক্রবার ও শনিবার সাপ্তাহিক ছুটি)।'}
           </p>
-          {db?.contactInfo.mapUrl && (
+          {db?.contactInfo?.mapUrl && (
             <a
               href={db.contactInfo.mapUrl}
               target="_blank"

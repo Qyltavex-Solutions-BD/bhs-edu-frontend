@@ -19,7 +19,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -39,7 +39,7 @@ import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutLeadershipDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading || !db) {
     return (
       <div className="max-w-[1440px] mx-auto p-6">
@@ -73,10 +73,9 @@ export function AboutLeadershipDetailPage() {
     .map((p) => p.trim())
     .filter(Boolean);
   const otherLeaders = published.filter((item) => item.id !== msg.id);
-  const activeTeachersCount = db.staff.filter(
-    (s) => s.staffType === StaffType.TEACHER && s.status === StaffStatus.ACTIVE
-  ).length;
-  const yearsSinceEst = 2026 - (db.schoolProfile.establishedYear ?? 1978);
+  const activeTeachersCount =
+    db.stats?.totalTeachers ?? db.staff.filter((s) => s.staffType === StaffType.TEACHER).length;
+  const yearsSinceEst = 2026 - (db.schoolProfile?.establishedYear ?? 1978);
 
   const campusShowcase = [
     {
@@ -151,9 +150,9 @@ export function AboutLeadershipDetailPage() {
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-muted-foreground tabular-nums">
                 <span className="font-semibold text-primary">{roleTitle}</span>
                 <span aria-hidden="true">·</span>
-                <span>{db.schoolProfile.name}</span>
+                <span>{db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}</span>
                 <span aria-hidden="true">·</span>
-                <span>EIIN: {db.schoolProfile.eiin ?? '113587'}</span>
+                <span>EIIN: {db.schoolProfile?.eiin ?? '113587'}</span>
               </div>
 
               <div className="space-y-1.5">
@@ -168,7 +167,7 @@ export function AboutLeadershipDetailPage() {
               {/* Clean Pull-Quote Highlight separated by subtle hairlines */}
               <div className="py-4 my-2 border-y border-border/80">
                 <p className="text-base sm:text-lg font-medium text-foreground/95 leading-relaxed">
-                  “{db.schoolProfile.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}” —{' '}
+                  “{db.schoolProfile?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}” —{' '}
                   <span className="text-muted-foreground font-normal text-base">
                     {isPrincipal
                       ? 'মানসম্মত মাধ্যমিক শিক্ষা, বিজ্ঞানমনস্ক চর্চা ও নৈতিক মূল্যবোধের সমন্বয়ে আগামীর আলোকিত প্রজন্ম গড়ে তোলাই আমাদের অঙ্গীকার।'
@@ -183,7 +182,7 @@ export function AboutLeadershipDetailPage() {
               <div>
                 <p className="text-sm text-muted-foreground">{'প্রতিষ্ঠান স্থাপিত'}</p>
                 <p className="font-semibold text-foreground mt-0.5">
-                  {formatNumber(db.schoolProfile.establishedYear ?? 1978, 'bn')} {'খ্রি.'} ({formatNumber(yearsSinceEst, 'bn')}+ {'বছর'})
+                  {formatNumber(db.schoolProfile?.establishedYear ?? 1978, 'bn')} {'খ্রি.'} ({formatNumber(yearsSinceEst, 'bn')}+ {'বছর'})
                 </p>
               </div>
               <div>
@@ -214,7 +213,7 @@ export function AboutLeadershipDetailPage() {
                 <div>
                   <h2 className="text-lg font-bold text-foreground">{roleTitle}</h2>
                   <p className="text-sm text-muted-foreground">
-                    {db.schoolProfile.name} · {'ভোজেশ্বর, নড়িয়া, শরীয়তপুর'}
+                    {db.schoolProfile?.name} · {'ভোজেশ্বর, নড়িয়া, শরীয়তপুর'}
                   </p>
                 </div>
               </div>
@@ -250,7 +249,7 @@ export function AboutLeadershipDetailPage() {
                 </svg>
                 <p className="text-base font-bold text-foreground">{msg.personName}</p>
                 <p className="text-sm text-muted-foreground">{msg.designation}</p>
-                <p className="text-sm text-muted-foreground">{db.schoolProfile.name}</p>
+                <p className="text-sm text-muted-foreground">{db.schoolProfile?.name}</p>
               </div>
 
               <div className="flex flex-wrap gap-2 no-print">
@@ -320,10 +319,10 @@ export function AboutLeadershipDetailPage() {
               <SchoolEmblem size={46} />
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-foreground truncate">
-                  {db.schoolProfile.name}
+                  {db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
                 </h3>
                 <p className="text-sm text-muted-foreground tabular-nums">
-                  {'স্থাপিত ১৯৭৮ · EIIN ১১৩৫৮৭'}
+                  {`স্থাপিত ${db.schoolProfile?.establishedYear ?? 1978} · EIIN ${db.schoolProfile?.eiin ?? '113587'}`}
                 </p>
               </div>
             </div>
@@ -346,9 +345,9 @@ export function AboutLeadershipDetailPage() {
             <div className="space-y-2 pt-2 border-t border-border text-sm text-muted-foreground">
               <p className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>{db.schoolProfile.address}</span>
+                <span>{db.schoolProfile?.address}</span>
               </p>
-              {db.contactInfo.phone && (
+              {db.contactInfo?.phone && (
                 <a
                   href={`tel:${db.contactInfo.phone}`}
                   className="flex items-center gap-2 hover:text-primary transition-colors tabular-nums"
@@ -357,7 +356,7 @@ export function AboutLeadershipDetailPage() {
                   <span>{db.contactInfo.phone}</span>
                 </a>
               )}
-              {db.contactInfo.email && (
+              {db.contactInfo?.email && (
                 <a
                   href={`mailto:${db.contactInfo.email}`}
                   className="flex items-center gap-2 hover:text-primary transition-colors"
@@ -377,11 +376,11 @@ export function AboutLeadershipDetailPage() {
             <div className="space-y-2.5 text-sm leading-relaxed">
               <div>
                 <p className="font-semibold text-primary mb-0.5">{'আমাদের লক্ষ্য'}</p>
-                <p className="text-muted-foreground">{db.schoolProfile.mission}</p>
+                <p className="text-muted-foreground">{db.schoolProfile?.mission}</p>
               </div>
               <div className="pt-2.5 border-t border-border">
                 <p className="font-semibold text-primary mb-0.5">{'আমাদের দৃষ্টিভঙ্গি'}</p>
-                <p className="text-muted-foreground">{db.schoolProfile.vision}</p>
+                <p className="text-muted-foreground">{db.schoolProfile?.vision}</p>
               </div>
             </div>
             <div className="pt-2 border-t border-border flex flex-wrap gap-3 text-sm font-semibold text-primary">

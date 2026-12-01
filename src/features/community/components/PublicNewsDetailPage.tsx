@@ -31,7 +31,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -59,7 +59,7 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicNewsDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
   const item = db?.news.find((n) => n.id === id);
   if (!item || !db) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
@@ -103,7 +103,7 @@ export function PublicNewsDetailPage() {
                 {formatDateLong(item.publishedAt ?? item.createdAt, 'bn')}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{db.schoolProfile.name}</span>
+              <span>{db.schoolProfile?.name ?? ''}</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground leading-snug">

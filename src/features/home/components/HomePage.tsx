@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useGetPublicNoticesQuery } from '@/src/features/notices/api/notices.api';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { LoadingSkeleton } from '@/src/components/shared/Feedback';
 import { NoticeDocumentModal } from '@/src/components/shared/NoticeDocumentViewer';
 import type { Notice } from '@/src/types/entities';
@@ -17,7 +17,7 @@ import { HomeNewsSection } from './HomeNewsSection';
 import { HomeContactMapSection } from './HomeContactMapSection';
 
 export function HomePage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   const { data: noticePage, isError: noticesError, isLoading: loadingNotices, refetch: refetchNotices } = useGetPublicNoticesQuery({ limit: 20 });
   const [previewNotice, setPreviewNotice] = useState<Notice | null>(null);
 
@@ -29,6 +29,7 @@ export function HomePage() {
     );
   }
 
+  const liveNotices = noticePage?.items?.length ? noticePage.items : (db.notices ?? []);
   const presidentMsg =
     db.leadershipMessages.find((m) => m.type === 'CHAIRMAN' && m.isPublished) ||
     db.leadershipMessages[1];
@@ -36,22 +37,35 @@ export function HomePage() {
     db.leadershipMessages.find((m) => m.type === 'PRINCIPAL' && m.isPublished) ||
     db.leadershipMessages[0];
 
+  const schoolName = db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়';
+  const resolvedContact = db.contactInfo ?? {
+    id: 'contact-fallback',
+    address: db.schoolProfile?.address ?? 'ভোজেশ্বর, নড়িয়া, শরীয়তপুর।',
+    phone: db.schoolProfile?.phone ?? '',
+    email: db.schoolProfile?.email ?? '',
+    mapUrl: null,
+    createdAt: '',
+    updatedAt: '',
+  };
+
   return (
     <div className="space-y-16 pb-10">
-      <HomeHeroSection db={db} notices={noticePage?.items ?? []} />
+      <HomeHeroSection db={db} notices={liveNotices} />
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-20">
         <HomeNoticeSection
-          notices={noticePage?.items ?? []}
-          loading={loadingNotices}
-          loadFailed={noticesError}
+          notices={liveNotices}
+          loading={loadingNotices && liveNotices.length === 0}
+          loadFailed={noticesError && liveNotices.length === 0}
           onRetry={() => void refetchNotices()}
           presidentMsg={presidentMsg}
           principalMsg={principalMsg}
           onPreviewNotice={setPreviewNotice}
         />
 
-        <HomeAdmissionBanner admissionContent={db.admissionContent} />
+        {db.admissionContent && (
+          <HomeAdmissionBanner admissionContent={db.admissionContent} />
+        )}
 
         <HomeCampusLifeSection
           galleries={db.galleries}
@@ -68,14 +82,14 @@ export function HomePage() {
         <HomeNewsSection news={db.news} />
 
         <HomeContactMapSection
-          schoolName={db.schoolProfile.name}
-          contactInfo={db.contactInfo}
+          schoolName={schoolName}
+          contactInfo={resolvedContact}
         />
       </div>
 
       <NoticeDocumentModal
         notice={previewNotice}
-        school={db.schoolProfile}
+        school={db.schoolProfile ?? undefined}
         onClose={() => setPreviewNotice(null)}
       />
     </div>

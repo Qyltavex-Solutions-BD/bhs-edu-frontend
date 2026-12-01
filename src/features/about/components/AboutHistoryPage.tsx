@@ -19,7 +19,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -38,7 +38,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutHistoryPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const archivePhotos = useMemo(
@@ -116,9 +116,9 @@ export function AboutHistoryPage() {
       )
   );
 
-  const establishedYear = db.schoolProfile.establishedYear ?? 1978;
+  const establishedYear = db.schoolProfile?.establishedYear ?? 1978;
   const yearsSinceEst = 2026 - establishedYear;
-  const activeStaffCount = db.staff.filter((s) => s.status === StaffStatus.ACTIVE).length;
+  const activeStaffCount = db.stats?.totalStaff ?? db.staff.length;
   const activeFacilities = db.facilities.filter((f) => f.isActive);
   const heroPhoto = getCampusPhoto('heritage-building');
 
@@ -134,7 +134,7 @@ export function AboutHistoryPage() {
         points: [
           `প্রতিষ্ঠাকাল: ১ জানুয়ারি ${formatNumber(establishedYear, 'bn')} খ্রিস্টাব্দ`,
           'অবস্থান: ভোজেশ্বর, নড়িয়া, শরীয়তপুর',
-          `EIIN: ${db.schoolProfile.eiin ?? '113587'} · কোড: ${db.schoolProfile.schoolCode ?? 'BHS'}`,
+          `EIIN: ${db.schoolProfile?.eiin ?? '113587'} · কোড: ${db.schoolProfile?.schoolCode ?? 'BHS'}`,
         ],
       };
     }
@@ -247,7 +247,7 @@ export function AboutHistoryPage() {
                   {`স্থাপিত: ${formatNumber(establishedYear, 'bn')} খ্রি.`}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>EIIN: {db.schoolProfile.eiin ?? '113587'}</span>
+                <span>EIIN: {db.schoolProfile?.eiin ?? '113587'}</span>
                 <span aria-hidden="true">·</span>
                 <span>{'ভোজেশ্বর, নড়িয়া, শরীয়তপুর'}</span>
               </div>
@@ -257,12 +257,12 @@ export function AboutHistoryPage() {
               </h1>
 
               <p className="text-base text-foreground/90 leading-[1.8] max-w-[65ch]">
-                {db.schoolProfile.description}
+                {db.schoolProfile?.description}
               </p>
 
               <div className="py-3.5 border-y border-border/80">
                 <p className="text-base font-medium text-foreground">
-                  “{db.schoolProfile.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}” —{' '}
+                  “{db.schoolProfile?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}” —{' '}
                   <span className="text-muted-foreground font-normal">
                     {`${formatNumber(yearsSinceEst, 'bn')}+ বছর ধরে নড়িয়া ও শরীয়তপুর অঞ্চলে মানসম্মত মাধ্যমিক শিক্ষার নির্ভরযোগ্য বিদ্যাপীঠ।`}
                   </span>
@@ -287,7 +287,7 @@ export function AboutHistoryPage() {
               <div>
                 <p className="text-sm text-muted-foreground">{'বিভাগসমূহ'}</p>
                 <p className="text-lg font-bold text-foreground mt-0.5">
-                  {formatNumber(db.academicGroups.length, 'bn')} {'টি'}
+                  {formatNumber(3, 'bn')} {'টি'}
                 </p>
               </div>
               <div>
@@ -507,7 +507,7 @@ export function AboutHistoryPage() {
                 {'প্রতিষ্ঠানের মৌলিক তথ্যপঞ্জি'}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {db.schoolProfile.name} · {db.schoolProfile.nameEn}
+                {db.schoolProfile?.name} · {db.schoolProfile?.nameEn}
               </p>
             </div>
           </div>
@@ -522,7 +522,7 @@ export function AboutHistoryPage() {
             <div className="pb-3 border-b border-border/70">
               <dt className="text-sm text-muted-foreground">{'EIIN ও বিদ্যালয় কোড'}</dt>
               <dd className="font-semibold text-foreground mt-0.5">
-                EIIN: {db.schoolProfile.eiin ?? '113587'} · {'কোড:'} {db.admissionContent.schoolCode ?? db.schoolProfile.schoolCode ?? 'BHS'}
+                EIIN: {db.schoolProfile?.eiin ?? '113587'} · {'কোড:'} {db.admissionContent?.schoolCode ?? db.schoolProfile?.schoolCode ?? 'BHS'}
               </dd>
             </div>
             <div className="pb-3 border-b border-border/70">
@@ -534,12 +534,12 @@ export function AboutHistoryPage() {
             <div className="pb-3 border-b border-border/70">
               <dt className="text-sm text-muted-foreground">{'জেলা ও থানা কোড'}</dt>
               <dd className="font-semibold text-foreground mt-0.5">
-                {'জেলা:'} {db.admissionContent.districtCode ?? '—'} · {'থানা:'} {db.admissionContent.thanaCode ?? '—'}
+                {'জেলা:'} {db.admissionContent?.districtCode ?? '—'} · {'থানা:'} {db.admissionContent?.thanaCode ?? '—'}
               </dd>
             </div>
             <div className="sm:col-span-2 pb-1">
               <dt className="text-sm text-muted-foreground">{'ঠিকানা ও অবস্থান'}</dt>
-              <dd className="font-semibold text-foreground mt-0.5">{db.schoolProfile.address}</dd>
+              <dd className="font-semibold text-foreground mt-0.5">{db.schoolProfile?.address}</dd>
             </div>
           </dl>
         </Card>

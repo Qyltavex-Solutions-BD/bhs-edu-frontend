@@ -12,7 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatBdt, formatDateLong } from '@/src/lib/formatters';
 import { LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
 import { Button, Card, Input } from '@/src/components/ui/primitives';
@@ -33,21 +33,22 @@ import {
 import { buildDefaultAdmissionValues } from '@/src/features/admission/mappers';
 
 export function AdmissionGuidelinesPage() {
-  const { data: db } = useGetBootstrapQuery();
+  const { data: db } = useGetPublicWebsiteHomeQuery();
+  const adm = db?.admissionContent;
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">
       <PageHeader
         title={'ভর্তি নির্দেশিকা'}
-        description={db?.admissionContent.schoolAddress ?? undefined}
+        description={adm?.schoolAddress ?? db?.schoolProfile?.address ?? undefined}
       />
       <Card className="p-6 space-y-4 text-base leading-relaxed text-foreground/90">
-        <p>{db?.admissionContent.classesAndSections}</p>
-        <p>{db?.admissionContent.availableGroups}</p>
-        <p>{db?.admissionContent.optionalSubjects}</p>
-        <p>{db?.admissionContent.admitCardNotice}</p>
+        <p>{adm?.classesAndSections}</p>
+        <p>{adm?.availableGroups}</p>
+        <p>{adm?.optionalSubjects}</p>
+        <p>{adm?.admitCardNotice}</p>
         <div className="p-4 bg-surface-muted/50 border border-border rounded">
           <p className="font-semibold text-foreground mb-1">{'অঙ্গীকারনামা'}</p>
-          <p className="text-muted-foreground text-sm sm:text-base">{db?.admissionContent.declarationText}</p>
+          <p className="text-muted-foreground text-sm sm:text-base">{adm?.declarationText}</p>
         </div>
       </Card>
     </div>

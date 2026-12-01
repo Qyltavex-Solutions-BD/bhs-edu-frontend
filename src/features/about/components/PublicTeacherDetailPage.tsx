@@ -19,7 +19,11 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import {
+  useGetPublicTeacherDetailQuery,
+  useGetPublicWebsiteLayoutQuery,
+  useGetPublicWebsiteTeachersQuery,
+} from '@/src/store/api';
 import {
   EmptyState,
   getCampusPhoto,
@@ -39,10 +43,13 @@ import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function PublicTeacherDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetBootstrapQuery();
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  const teacherId = typeof id === 'string' ? id : '';
+  const { data: teacher, isLoading } = useGetPublicTeacherDetailQuery(teacherId, { skip: !teacherId });
+  const { data: teacherList } = useGetPublicWebsiteTeachersQuery();
+  const { data: layout } = useGetPublicWebsiteLayoutQuery();
 
-  const teacher = db.staff.find((s) => s.id === id);
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+
   if (!teacher) {
     return (
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12">
@@ -58,12 +65,13 @@ export function PublicTeacherDetailPage() {
     );
   }
 
-  const dept = db.departments.find((d) => d.id === teacher.departmentId);
-  const assignments = db.teacherAssignments.filter((ta) => ta.staffId === teacher.id && ta.isActive);
+  const dept = teacher.department;
+  const assignments = teacher.teacherAssignments ?? [];
   const portraitSrc = getStaffPortrait(teacher.photo, teacher.gender, teacher.id);
-  const otherTeachers = db.staff
-    .filter((s) => s.status === StaffStatus.ACTIVE && s.staffType === StaffType.TEACHER && s.id !== teacher.id)
-    .sort((a, b) => a.displayOrder - b.displayOrder)
+  const schoolName = layout?.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়';
+  const otherTeachers = (teacherList?.teachers ?? [])
+    .filter((s) => s.staffType === StaffType.TEACHER && s.id !== teacher.id)
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
     .slice(0, 4);
 
   return (
@@ -74,7 +82,7 @@ export function PublicTeacherDetailPage() {
           {'শিক্ষকমণ্ডলীর তালিকায় ফিরুন'}
         </Link>
         <span className="text-sm text-muted-foreground tabular-nums">
-          {db.schoolProfile.name}
+          {schoolName}
         </span>
       </div>
 
@@ -95,7 +103,7 @@ export function PublicTeacherDetailPage() {
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 {dept && <span className="font-semibold text-primary">{dept.name}</span>}
                 {dept && <span aria-hidden="true">·</span>}
-                <span>{db.schoolProfile.name}</span>
+                <span>{schoolName}</span>
               </div>
 
               <div className="space-y-1">
@@ -157,22 +165,17 @@ export function PublicTeacherDetailPage() {
             {'বর্তমান পাঠদানকৃত শ্রেণি ও বিষয়'}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {assignments.map((a) => {
-              const cls = db.classes.find((c) => c.id === a.classId);
-              const sec = db.sections.find((s) => s.id === a.sectionId);
-              const cs = db.classSubjects.find((x) => x.id === a.classSubjectId);
-              const sub = cs ? db.subjects.find((s) => s.id === cs.subjectId) : null;
-              return (
-                <div key={a.id} className="p-3.5 border border-border rounded-xl bg-surface-muted/40 text-sm">
-                  <p className="font-semibold text-foreground text-base">
-                    {sub?.nameBn ?? sub?.name}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5">
-                    {cls?.nameBn} — {'শাখা'} {sec?.name}
-                  </p>
-                </div>
-              );
-            })}
+            {assignments.map((a) => (
+              <div key={a.id} className="p-3.5 border border-border rounded-xl bg-surface-muted/40 text-sm">
+                <p className="font-semibold text-foreground text-base">
+                  {a.classSubject?.subject?.nameBn ?? a.classSubject?.subject?.name}
+                </p>
+                <p className="text-muted-foreground mt-0.5">
+                  {a.classSubject?.schoolClass?.nameBn ?? a.classSubject?.schoolClass?.name}
+                  {a.section?.name ? ` — শাখা ${a.section.name}` : ''}
+                </p>
+              </div>
+            ))}
           </div>
         </Card>
       )}

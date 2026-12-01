@@ -31,7 +31,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicCareerDetailQuery } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -59,8 +60,9 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicCareerDetailPage() {
   const { id } = useParams();
-  const { data: db } = useGetBootstrapQuery();
-  const car = db?.careers.find((c) => c.id === id);
+  const careerId = typeof id === 'string' ? id : '';
+  const { data: car, isLoading } = useGetPublicCareerDetailQuery(careerId, { skip: !careerId });
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
   if (!car) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">
@@ -73,6 +75,15 @@ export function PublicCareerDetailPage() {
           {'আবেদনের শেষ তারিখ:'} {formatDateLong(car.deadline, 'bn')}
         </p>
         <p className="text-base leading-relaxed text-foreground/90 whitespace-pre-line">{car.description}</p>
+        {car.circularFile && (
+          <div className="pt-4 border-t border-border">
+            <a href={resolveMediaUrl(car.circularFile)} target="_blank" rel="noopener noreferrer">
+              <Button variant="primary">
+                <Download className="w-4 h-4" /> {'নিয়োগ সার্কুলার পিডিএফ ডাউনলোড'}
+              </Button>
+            </a>
+          </div>
+        )}
       </Card>
     </div>
   );

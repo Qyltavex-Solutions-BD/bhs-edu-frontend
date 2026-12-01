@@ -31,7 +31,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { MasonryPhotoAlbum } from 'react-photo-album';
 
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -58,7 +59,7 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicPublicationsPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [yearFilter, setYearFilter] = useState('ALL');
@@ -157,7 +158,7 @@ export function PublicPublicationsPage() {
                   {pub.fileUrl && (
                     <div className="pt-2 border-t border-border">
                       {hasDirectFile ? (
-                        <a href={pub.fileUrl} target="_blank" rel="noopener noreferrer">
+                        <a href={resolveMediaUrl(pub.fileUrl)} target="_blank" rel="noopener noreferrer">
                           <Button variant="outline" size="sm">
                             <Download className="w-4 h-4" />
                             {'পড়ুন / ডাউনলোড করুন'}

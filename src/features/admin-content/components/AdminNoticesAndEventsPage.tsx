@@ -26,12 +26,12 @@ import {
 } from 'lucide-react';
 import {
   useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
-  useReorderCmsItemsMutation,
+  useGetAdminCmsBundleQuery,
   useToggleCmsItemMutation,
-  useUpdateAdmissionContentMutation,
+  useUploadCmsMediaMutation,
   useUpsertCmsItemMutation,
 } from '@/src/store/api';
+import { resolveMediaUrl } from '@/src/lib/media-url';
 import { useCreateNoticeMutation, useGetAdminNoticesQuery, useGetAdminNoticeDocumentMutation, useUpdateNoticeMutation, useDeleteNoticeMutation } from '@/src/features/notices/api/notices.api';
 import { noticeSchema } from '@/src/features/notices/schemas';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
@@ -57,6 +57,8 @@ import {
 import { LibraryDistributionType, NoticeAudience, NoticeStatus, ResourceType } from '@/src/types/enums';
 import type { Notice } from '@/src/types/entities';
 
+const toDateInput = (value?: string | null) => (value ? String(value).slice(0, 10) : '');
+
 // 7.11 Library
 export function AdminNoticesAndEventsPage({
   defaultTab = 'notices',
@@ -67,11 +69,12 @@ export function AdminNoticesAndEventsPage({
 }) {
 
   const [createNotice, { isLoading: saving }] = useCreateNoticeMutation();
+  const [uploadCmsMedia, { isLoading: uploadingMedia }] = useUploadCmsMediaMutation();
   const [toggleCms] = useToggleCmsItemMutation();
   const [upsertCms, { isLoading: savingCms }] = useUpsertCmsItemMutation();
   const [deleteCms] = useDeleteCmsItemMutation();
   const [tab, setTab] = useState(defaultTab);
-  const { data: db, isLoading } = useGetBootstrapQuery(undefined, { skip: tab === 'notices' });
+  const { data: db, isLoading } = useGetAdminCmsBundleQuery(undefined, { skip: tab === 'notices' });
   const [composerOpen, setComposerOpen] = useState(openComposer);
   const [viewerNotice, setViewerNotice] = useState<Notice | null>(null);
 
@@ -79,9 +82,25 @@ export function AdminNoticesAndEventsPage({
   const [newsModalOpen, setNewsModalOpen] = useState(false);
   const [newsForm, setNewsForm] = useState({ id: '', title: '', description: '', image: '', isPublished: true });
   const [eventModalOpen, setEventModalOpen] = useState(false);
-  const [eventForm, setEventForm] = useState({ id: '', title: '', description: '', startDate: '2026-12-16', categoryId: '', isPublished: true });
+  const [eventForm, setEventForm] = useState({
+    id: '',
+    title: '',
+    description: '',
+    venue: '',
+    image: '',
+    startDate: '2026-12-16',
+    categoryId: '',
+    isPublished: true,
+  });
   const [careerModalOpen, setCareerModalOpen] = useState(false);
-  const [careerForm, setCareerForm] = useState({ id: '', title: '', description: '', deadline: '2026-12-31', isPublished: true });
+  const [careerForm, setCareerForm] = useState({
+    id: '',
+    title: '',
+    description: '',
+    circularFile: '',
+    deadline: '2026-12-31',
+    isPublished: true,
+  });
 
   const [statusFilter, setStatusFilter] = useState<NoticeStatus | ''>('');
   const [audienceFilter, setAudienceFilter] = useState<NoticeAudience | ''>('');
@@ -283,8 +302,10 @@ export function AdminNoticesAndEventsPage({
                     id: '',
                     title: '',
                     description: '',
+                    venue: '',
+                    image: '',
                     startDate: '2026-12-16',
-                    categoryId: db?.eventCategories[0]?.id ?? 'ec-1',
+                    categoryId: db?.eventCategories[0]?.id ?? '',
                     isPublished: true,
                   });
                   setEventModalOpen(true);
@@ -299,7 +320,14 @@ export function AdminNoticesAndEventsPage({
                 variant="primary"
                 size="sm"
                 onClick={() => {
-                  setCareerForm({ id: '', title: '', description: '', deadline: '2026-12-31', isPublished: true });
+                  setCareerForm({
+                    id: '',
+                    title: '',
+                    description: '',
+                    circularFile: '',
+                    deadline: '2026-12-31',
+                    isPublished: true,
+                  });
                   setCareerModalOpen(true);
                 }}
                 className="whitespace-nowrap"
@@ -530,7 +558,7 @@ export function AdminNoticesAndEventsPage({
               <div className="flex items-center gap-3.5 min-w-0 flex-1">
                 {item.image && (
                   <img
-                    src={item.image}
+                    src={resolveMediaUrl(item.image)}
                     alt={item.title}
                     referrerPolicy="no-referrer"
                     className="w-14 h-12 rounded-[var(--radius)] object-cover border border-border shrink-0"
@@ -585,7 +613,7 @@ export function AdminNoticesAndEventsPage({
             <div key={ev.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <p className="text-base font-bold text-foreground">{ev.title}</p>
-                <p className="text-sm text-muted-foreground tabular-nums">{ev.startDate}</p>
+                <p className="text-sm text-muted-foreground tabular-nums">{formatDateShort(ev.startDate, 'bn')}</p>
                 {ev.description && <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5">{ev.description}</p>}
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -602,7 +630,9 @@ export function AdminNoticesAndEventsPage({
                       id: ev.id,
                       title: ev.title,
                       description: ev.description ?? '',
-                      startDate: ev.startDate,
+                      venue: ev.venue ?? '',
+                      image: ev.image ?? '',
+                      startDate: toDateInput(ev.startDate),
                       categoryId: ev.categoryId,
                       isPublished: ev.isPublished,
                     });
@@ -632,8 +662,21 @@ export function AdminNoticesAndEventsPage({
           {db?.careers?.map((car) => (
             <div key={car.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-base font-bold text-foreground">{car.title}</p>
-                <p className="text-sm text-destructive tabular-nums">{'শেষ তারিখ:'} {car.deadline}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-base font-bold text-foreground">{car.title}</p>
+                  {car.circularFile && (
+                    <a
+                      href={resolveMediaUrl(car.circularFile)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <FileText className="w-3 h-3" />
+                      {'সার্কুলার PDF'}
+                    </a>
+                  )}
+                </div>
+                <p className="text-sm text-destructive tabular-nums">{'শেষ তারিখ:'} {formatDateShort(car.deadline, 'bn')}</p>
                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{car.description}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -650,7 +693,8 @@ export function AdminNoticesAndEventsPage({
                       id: car.id,
                       title: car.title,
                       description: car.description,
-                      deadline: car.deadline,
+                      circularFile: car.circularFile ?? '',
+                      deadline: toDateInput(car.deadline),
                       isPublished: car.isPublished,
                     });
                     setCareerModalOpen(true);
@@ -707,25 +751,37 @@ export function AdminNoticesAndEventsPage({
           <FormField label={'বিস্তারিত সংবাদ'} required>
             <Textarea placeholder="বিস্তারিত সংবাদ লিখুন..." rows={4} value={newsForm.description} onChange={(e) => setNewsForm({ ...newsForm, description: e.target.value })} />
           </FormField>
-          <FormField label={'ফিচার ছবি আপলোড (ঐচ্ছিক)'}>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                  if (typeof reader.result === 'string') setNewsForm((prev) => ({ ...prev, image: reader.result as string }));
-                };
-                reader.readAsDataURL(file);
-              }}
-              className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer"
-            />
+          <FormField label={'ফিচার ছবি R2 আপলোড (ঐচ্ছিক)'}>
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploadingMedia}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'news' }).unwrap();
+                    setNewsForm((prev) => ({ ...prev, image: uploaded.url }));
+                    toast.success('সংবাদের ছবি R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                  }
+                }}
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+              />
+              {newsForm.image && (
+                <img
+                  src={resolveMediaUrl(newsForm.image)}
+                  alt="News cover"
+                  className="h-14 w-24 object-cover rounded border border-border"
+                />
+              )}
+            </div>
           </FormField>
           <div className="flex items-center justify-between pt-2">
             <Switch checked={newsForm.isPublished} onChange={(v) => setNewsForm({ ...newsForm, isPublished: v })} label={'প্রকাশিত'} />
-            <Button type="submit" variant="primary" disabled={savingCms}>
+            <Button type="submit" variant="primary" disabled={savingCms || uploadingMedia}>
               <Save className="w-4 h-4" /> {'সংরক্ষণ করুন'}
             </Button>
           </div>
@@ -748,8 +804,10 @@ export function AdminNoticesAndEventsPage({
                 ...(eventForm.id ? { id: eventForm.id } : {}),
                 title: eventForm.title.trim(),
                 description: eventForm.description.trim(),
+                venue: eventForm.venue.trim() || null,
+                image: eventForm.image.trim() || null,
                 startDate: eventForm.startDate,
-                categoryId: eventForm.categoryId || db?.eventCategories[0]?.id || 'ec-1',
+                categoryId: eventForm.categoryId || db?.eventCategories[0]?.id || undefined,
                 isPublished: eventForm.isPublished,
               },
             }).unwrap();
@@ -773,11 +831,33 @@ export function AdminNoticesAndEventsPage({
               </Select>
             </FormField>
           </div>
+          <FormField label={'স্থান (ঐচ্ছিক)'}>
+            <Input placeholder="বিদ্যালয় অডিটোরিয়াম / মাঠ" value={eventForm.venue} onChange={(e) => setEventForm({ ...eventForm, venue: e.target.value })} />
+          </FormField>
+          <FormField label={'অনুষ্ঠানের ছবি R2 আপলোড (ঐচ্ছিক)'}>
+            <input
+              type="file"
+              accept="image/*"
+              disabled={uploadingMedia}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                  const uploaded = await uploadCmsMedia({ file, folder: 'events' }).unwrap();
+                  setEventForm((prev) => ({ ...prev, image: uploaded.url }));
+                  toast.success('অনুষ্ঠানের ছবি R2-তে আপলোড হয়েছে।');
+                } catch (error) {
+                  toast.error((error as { message?: string }).message ?? 'ছবি আপলোড ব্যর্থ হয়েছে।');
+                }
+              }}
+              className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+            />
+          </FormField>
           <FormField label={'বিবরণ'}>
             <Textarea placeholder="বিবরণ লিখুন..." rows={3} value={eventForm.description} onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })} />
           </FormField>
           <div className="flex justify-end">
-            <Button type="submit" variant="primary" disabled={savingCms}>
+            <Button type="submit" variant="primary" disabled={savingCms || uploadingMedia}>
               <Save className="w-4 h-4" /> {'সংরক্ষণ করুন'}
             </Button>
           </div>
@@ -800,6 +880,7 @@ export function AdminNoticesAndEventsPage({
                 ...(careerForm.id ? { id: careerForm.id } : {}),
                 title: careerForm.title.trim(),
                 description: careerForm.description.trim(),
+                circularFile: careerForm.circularFile.trim() || null,
                 deadline: careerForm.deadline,
                 isPublished: careerForm.isPublished,
               },
@@ -818,8 +899,34 @@ export function AdminNoticesAndEventsPage({
           <FormField label={'যোগ্যতা ও বিবরণ'} required>
             <Textarea placeholder="যোগ্যতা ও বিবরণ লিখুন..." rows={4} value={careerForm.description} onChange={(e) => setCareerForm({ ...careerForm, description: e.target.value })} />
           </FormField>
+          <FormField label={'নিয়োগ সার্কুলার পিডিএফ (R2 আপলোড বা URL)'}>
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                disabled={uploadingMedia}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const uploaded = await uploadCmsMedia({ file, folder: 'careers' }).unwrap();
+                    setCareerForm((prev) => ({ ...prev, circularFile: uploaded.url }));
+                    toast.success('সার্কুলার PDF R2-তে আপলোড হয়েছে।');
+                  } catch (error) {
+                    toast.error((error as { message?: string }).message ?? 'PDF আপলোড ব্যর্থ হয়েছে।');
+                  }
+                }}
+                className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius)] file:border file:border-border file:bg-surface-muted file:text-foreground cursor-pointer disabled:opacity-50"
+              />
+              <Input
+                value={careerForm.circularFile}
+                onChange={(e) => setCareerForm({ ...careerForm, circularFile: e.target.value })}
+                placeholder="https://... বা /cms/media?key=..."
+              />
+            </div>
+          </FormField>
           <div className="flex justify-end">
-            <Button type="submit" variant="primary" disabled={savingCms}>
+            <Button type="submit" variant="primary" disabled={savingCms || uploadingMedia}>
               <Save className="w-4 h-4" /> {'সংরক্ষণ করুন'}
             </Button>
           </div>
