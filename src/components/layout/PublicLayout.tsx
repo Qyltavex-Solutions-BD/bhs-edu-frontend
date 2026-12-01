@@ -135,8 +135,8 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       ? '/teacher/dashboard'
       : auth.role === 'PARENT'
         ? '/parent/dashboard'
-        : auth.role === 'STUDENT'
-          ? '/student/dashboard'
+        : auth.role === 'ACCOUNTANT'
+          ? '/accountant/dashboard'
           : '/admin'
     : '/login';
 

@@ -27,7 +27,7 @@ const apiBaseUrl = env.NEXT_PUBLIC_API_URL;
 
 function resolveAppRole(roles: string[] = []): AppRole | undefined {
   if (roles.includes('ADMIN')) return 'SUPER_ADMIN';
-  return (['ACCOUNTANT', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'PARENT', 'STUDENT'] as const).find(
+  return (['ACCOUNTANT', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'PARENT'] as const).find(
     (candidate) => roles.includes(candidate)
   );
 }

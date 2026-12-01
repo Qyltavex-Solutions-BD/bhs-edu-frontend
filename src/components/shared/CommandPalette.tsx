@@ -32,7 +32,6 @@ const COMMANDS: CommandItem[] = [
   { labelBn: 'অ্যাকাউন্ট্যান্ট নোটিফিকেশন', labelEn: 'Accountant Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/accountant/notifications' },
   { labelBn: 'শিক্ষক নোটিফিকেশন', labelEn: 'Teacher Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/teacher/notifications' },
   { labelBn: 'অভিভাবক নোটিফিকেশন', labelEn: 'Parent Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/parent/notifications' },
-  { labelBn: 'শিক্ষার্থী নোটিফিকেশন', labelEn: 'Student Notifications', groupBn: 'নোটিফিকেশন', groupEn: 'Notifications', to: '/student/notifications' },
   { labelBn: 'পোর্টাল লগইন', labelEn: 'Portal Login', groupBn: 'পোর্টাল', groupEn: 'Portals', to: '/login' },
 ];
 

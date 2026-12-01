@@ -7,10 +7,6 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((val) => val !== 'false'),
-  NEXT_PUBLIC_ENABLE_STUDENT_PORTAL: z
-    .string()
-    .optional()
-    .transform((val) => val === 'true'),
   NEXT_PUBLIC_ENABLE_FUTURE_MODULES: z
     .string()
     .optional()
@@ -25,7 +21,6 @@ export function parseEnv(customEnv?: Record<string, string | undefined>): AppEnv
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_USE_MOCK_API: process.env.NEXT_PUBLIC_USE_MOCK_API,
-    NEXT_PUBLIC_ENABLE_STUDENT_PORTAL: process.env.NEXT_PUBLIC_ENABLE_STUDENT_PORTAL,
     NEXT_PUBLIC_ENABLE_FUTURE_MODULES: process.env.NEXT_PUBLIC_ENABLE_FUTURE_MODULES,
     NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
   };

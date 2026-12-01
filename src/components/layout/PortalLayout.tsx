@@ -23,7 +23,6 @@ import {
   type PortalKind,
   getPortalNavGroups,
   getCurrentNavContext,
-  PortalStudentDisabledScreen,
   PortalSidebar,
   PortalMobileDrawer,
   PortalHeader,
@@ -36,7 +35,7 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
   const router = useRouter();
   const pathname = usePathname();
   const auth = useAppSelector((s) => s.auth);
-  const { sidebarCollapsed, theme, enableFutureModules, enableStudentPortal } = useAppSelector((s) => s.ui);
+  const { sidebarCollapsed, theme, enableFutureModules } = useAppSelector((s) => s.ui);
   const canQueryLiveNotifs =
     !env.NEXT_PUBLIC_USE_MOCK_API &&
     Boolean(auth.isHydrated && auth.isAuthenticated && auth.accessToken);
@@ -67,7 +66,6 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
     accountant: ['ACCOUNTANT', 'SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'],
     teacher: ['TEACHER'],
     parent: ['PARENT'],
-    student: ['STUDENT'],
   };
 
   const navGroups = useMemo(
@@ -96,9 +94,7 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
       pathname === '/teacher' ||
       pathname === '/teacher/dashboard' ||
       pathname === '/parent' ||
-      pathname === '/parent/dashboard' ||
-      pathname === '/student' ||
-      pathname === '/student/dashboard'
+      pathname === '/parent/dashboard'
     );
   }, [pathname]);
 
@@ -112,7 +108,6 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
 
   useEffect(() => {
     if (!auth.isHydrated) return;
-    if (portal === 'student' && !enableStudentPortal) return;
 
     if (!auth.isAuthenticated || !auth.role) {
       router.replace(portal === 'accountant' ? '/accountant/login' : '/login');
@@ -122,12 +117,7 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
     if (!isAllowedRole) {
       router.replace('/unauthorized');
     }
-  }, [auth.isHydrated, auth.isAuthenticated, auth.role, isAllowedRole, portal, enableStudentPortal, router]);
-
-  // Student Portal Feature Flag Gate
-  if (portal === 'student' && !enableStudentPortal) {
-    return <PortalStudentDisabledScreen />;
-  }
+  }, [auth.isHydrated, auth.isAuthenticated, auth.role, isAllowedRole, portal, router]);
 
   if (!mounted || !isAuthorized) {
     return (

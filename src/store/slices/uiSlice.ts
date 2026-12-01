@@ -5,7 +5,6 @@ export interface UiState {
   theme: 'light' | 'dark';
   sidebarCollapsed: boolean;
   commandPaletteOpen: boolean;
-  enableStudentPortal: boolean;
   enableFutureModules: boolean;
   selectedAcademicYearId: string | null;
 }
@@ -14,7 +13,6 @@ const initialState: UiState = {
   theme: 'light',
   sidebarCollapsed: false,
   commandPaletteOpen: false,
-  enableStudentPortal: env.NEXT_PUBLIC_ENABLE_STUDENT_PORTAL,
   enableFutureModules: env.NEXT_PUBLIC_ENABLE_FUTURE_MODULES,
   selectedAcademicYearId: null,
 };
@@ -50,9 +48,6 @@ const uiSlice = createSlice({
     setCommandPaletteOpen(state, action: PayloadAction<boolean>) {
       state.commandPaletteOpen = action.payload;
     },
-    setEnableStudentPortal(state, action: PayloadAction<boolean>) {
-      state.enableStudentPortal = action.payload;
-    },
     setEnableFutureModules(state, action: PayloadAction<boolean>) {
       state.enableFutureModules = action.payload;
     },
@@ -66,7 +61,6 @@ export const {
   toggleTheme,
   toggleSidebar,
   setCommandPaletteOpen,
-  setEnableStudentPortal,
   setEnableFutureModules,
 } = uiSlice.actions;
 

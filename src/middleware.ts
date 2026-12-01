@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const REFRESH_COOKIE_NAME = 'bhs_refresh_token';
-const PROTECTED_PREFIXES = ['/admin', '/accountant', '/teacher', '/parent', '/student'];
+const PROTECTED_PREFIXES = ['/admin', '/accountant', '/teacher', '/parent'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -36,6 +36,5 @@ export const config = {
     '/accountant/:path*',
     '/teacher/:path*',
     '/parent/:path*',
-    '/student/:path*',
   ],
 };

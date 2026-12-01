@@ -6,8 +6,7 @@ export type AppRole =
   | 'PRINCIPAL'
   | 'ACCOUNTANT'
   | 'TEACHER'
-  | 'PARENT'
-  | 'STUDENT';
+  | 'PARENT';
 
 export interface AuthUser {
   id: string;

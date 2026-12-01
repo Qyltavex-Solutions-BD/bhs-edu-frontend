@@ -79,7 +79,7 @@ export function LoginPage() {
       return;
     }
 
-    const role = (['TEACHER', 'ACCOUNTANT', 'PARENT', 'STUDENT'] as const).find((candidate) =>
+    const role = (['TEACHER', 'ACCOUNTANT', 'PARENT'] as const).find((candidate) =>
       roles.includes(candidate)
     );
     if (!role) {
@@ -106,7 +106,6 @@ export function LoginPage() {
 
     let redirectUrl = '/teacher/dashboard';
     if (role === 'PARENT') redirectUrl = '/parent/dashboard';
-    else if (role === 'STUDENT') redirectUrl = '/student/dashboard';
     else if (role === 'ACCOUNTANT') redirectUrl = '/accountant/dashboard';
 
     router.push(redirectUrl);

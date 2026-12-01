@@ -297,7 +297,7 @@ export function NotificationsCenterPage({ portal = 'admin' }: NotificationsCente
     }
     if (n.link) {
       router.push(n.link);
-    } else if (portal === 'admin' || portal === 'accountant' || portal === 'teacher' || portal === 'parent' || portal === 'student') {
+    } else if (portal === 'admin' || portal === 'accountant' || portal === 'teacher' || portal === 'parent') {
       toast.info('এই নোটিফিকেশনের বিস্তারিত বার্তা এখানেই প্রদর্শিত হচ্ছে।');
     }
   };

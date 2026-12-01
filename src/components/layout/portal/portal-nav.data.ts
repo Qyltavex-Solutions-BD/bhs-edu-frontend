@@ -22,7 +22,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
-export type PortalKind = 'admin' | 'accountant' | 'teacher' | 'parent' | 'student';
+export type PortalKind = 'admin' | 'accountant' | 'teacher' | 'parent';
 
 export interface NavChild {
   to: string;
@@ -268,20 +268,6 @@ export const PARENT_NAV: NavEntry[] = [
   { to: '/parent/profile', labelBn: 'প্রোফাইল', labelEn: 'Profile', icon: Settings },
 ];
 
-export const STUDENT_NAV: NavEntry[] = [
-  { to: '/student/dashboard', labelBn: 'ড্যাশবোর্ড', labelEn: 'Dashboard', icon: LayoutDashboard },
-  { to: '/student/academic-information', labelBn: 'একাডেমিক তথ্য', labelEn: 'Academic Info', icon: GraduationCap },
-  { to: '/student/routine', labelBn: 'ক্লাস রুটিন', labelEn: 'Routine', icon: Calendar },
-  { to: '/student/attendance', labelBn: 'আমার হাজিরা', labelEn: 'Attendance', icon: ClipboardCheck },
-  { to: '/student/examinations', labelBn: 'পরীক্ষা', labelEn: 'Examinations', icon: FileSpreadsheet },
-  { to: '/student/results', labelBn: 'আমার ফলাফল', labelEn: 'My Results', icon: FileBarChart2 },
-  { to: '/student/academic-resources', labelBn: 'শিক্ষা রিসোর্স', labelEn: 'Resources', icon: MonitorPlay },
-  { to: '/student/library', labelBn: 'গ্রন্থাগার', labelEn: 'Library', icon: BookOpen },
-  { to: '/student/notices', labelBn: 'নোটিশ', labelEn: 'Notices', icon: MessageSquare },
-  { to: '/student/notifications', labelBn: 'নোটিফিকেশন', labelEn: 'Notifications', icon: Bell },
-  { to: '/student/profile', labelBn: 'প্রোফাইল', labelEn: 'Profile', icon: Settings },
-];
-
 const STUDENT_RESERVED = new Set([
   'create',
   'admissions',
@@ -382,12 +368,7 @@ export function getPortalNavGroups(portal: PortalKind, enableFutureModules?: boo
     }
     return groups;
   }
-  const items =
-    portal === 'teacher'
-      ? TEACHER_NAV
-      : portal === 'parent'
-        ? PARENT_NAV
-        : STUDENT_NAV;
+  const items = portal === 'teacher' ? TEACHER_NAV : PARENT_NAV;
   return [{ id: portal, labelBn: '', labelEn: '', items }];
 }
 
@@ -455,7 +436,7 @@ export function getCurrentNavContext(
       }
     }
   } else {
-    const list = portal === 'teacher' ? TEACHER_NAV : portal === 'parent' ? PARENT_NAV : STUDENT_NAV;
+    const list = portal === 'teacher' ? TEACHER_NAV : PARENT_NAV;
     const match = list.find((it) => it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(`${it.to}/`));
     if (match) {
       return {
