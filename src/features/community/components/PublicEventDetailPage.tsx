@@ -35,6 +35,7 @@ import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
+  ErrorState,
   getCampusPhoto,
   getNewsPhoto,
   InstitutionalArtwork,
@@ -59,10 +60,11 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicEventDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
-  const ev = db?.events.find((e) => e.id === id);
-  if (!ev || !db) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
+  const ev = db.events.find((e) => e.id === id);
+  if (!ev) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState title={'অনুষ্ঠানটি পাওয়া যায়নি'} /></div>;
 
   const cat = db.eventCategories.find((c) => c.id === ev.categoryId);
   const isMultiDay = Boolean(ev.endDate && ev.endDate !== ev.startDate);

@@ -16,7 +16,7 @@ import { useGetPublicAdmissionCatalogQuery } from '@/src/features/admission/api/
 import type { AdmissionCatalogData } from '@/src/features/admission/rules';
 import type { SchoolProfile } from '@/src/types/entities';
 import { formatBdt, formatDateLong } from '@/src/lib/formatters';
-import { LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
 import { Button, Card, Input } from '@/src/components/ui/primitives';
 import { StatusBadge } from '@/src/components/shared/StatusBadge';
 import { PrintableAdmissionAdmitCard } from '@/src/components/print/PrintDocuments';
@@ -35,16 +35,24 @@ import {
 import { buildDefaultAdmissionValues } from '@/src/features/admission/mappers';
 
 export function AdmissionApplyPage() {
-  const { data: catalogData, isLoading } = useGetPublicAdmissionCatalogQuery();
+  const { data: catalogData, isLoading, isError, refetch } = useGetPublicAdmissionCatalogQuery();
   const [submittedApp, setSubmittedApp] = useState<OnlineAdmissionApplication | null>(null);
   const [docTab, setDocTab] = useState<'form' | 'admit'>('form');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const submittedDocRef = useRef<HTMLDivElement | null>(null);
 
-  if (isLoading || !catalogData) {
+  if (isLoading) {
     return (
       <div className="max-w-[1440px] mx-auto p-6">
         <LoadingSkeleton />
+      </div>
+    );
+  }
+
+  if (isError || !catalogData) {
+    return (
+      <div className="max-w-[1440px] mx-auto p-6">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }

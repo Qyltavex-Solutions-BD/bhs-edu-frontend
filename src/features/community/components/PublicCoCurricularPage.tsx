@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Award, Calendar, Compass, HeartHandshake, Users } from 'lucide-react';
-import { EmptyState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { Button, Card } from '@/src/components/ui/primitives';
 import { formatDateShort } from '@/src/lib/formatters';
 import { useGetPublicWebsiteCoCurricularQuery } from '@/src/features/content/api/content.api';
@@ -12,7 +12,7 @@ type WingFilter = 'ALL' | 'SCOUTS' | 'CLUBS' | 'SERVICE';
 
 export function PublicCoCurricularPage() {
   const [wing, setWing] = useState<WingFilter>('ALL');
-  const { data, isLoading } = useGetPublicWebsiteCoCurricularQuery();
+  const { data, isLoading, isError, refetch } = useGetPublicWebsiteCoCurricularQuery();
 
   const events: any[] = data?.events ?? [];
 
@@ -37,6 +37,14 @@ export function PublicCoCurricularPage() {
     return (
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
         <LoadingSkeleton rows={6} />
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }

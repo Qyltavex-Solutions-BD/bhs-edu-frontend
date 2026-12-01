@@ -16,17 +16,42 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useGetBootstrapQuery } from '@/src/store/api';
-import { LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { useAppSelector } from '@/src/store/hooks';
+import { env } from '@/src/lib/env';
+import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { Button, Card, SegmentedTabs } from '@/src/components/ui/primitives';
 import { formatBdt, formatDateShort, formatNumber } from '@/src/lib/formatters';
 
 export function FutureModulesPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const enableFutureModules = useAppSelector((s) => s.ui.enableFutureModules);
+  const canLoadMockPreview = env.NEXT_PUBLIC_ENABLE_FUTURE_MODULES && env.NEXT_PUBLIC_USE_MOCK_API;
+  const { data: db, isLoading, isError, refetch } = useGetBootstrapQuery(undefined, {
+    skip: !canLoadMockPreview,
+  });
   const [tab, setTab] = useState<
     'fees' | 'homework' | 'leave' | 'library' | 'ops' | 'messaging' | 'certificates' | 'health'
   >('fees');
 
-  if (isLoading || !db) return <LoadingSkeleton />;
+  if (!enableFutureModules || !env.NEXT_PUBLIC_ENABLE_FUTURE_MODULES) {
+    return (
+      <EmptyState
+        title={'মডিউলটি বর্তমানে সক্রিয় নয়'}
+        description={'এই ভবিষ্যৎ-প্রস্তুত মডিউলটি বর্তমানে নিষ্ক্রিয় রাখা হয়েছে।'}
+      />
+    );
+  }
+
+  if (!canLoadMockPreview) {
+    return (
+      <EmptyState
+        title={'ব্যাকএন্ড API এখনো সংযুক্ত নয়'}
+        description={'এই ভবিষ্যৎ মডিউলগুলোর জন্য লাইভ ব্যাকএন্ড এন্ডপয়েন্ট এখনো যুক্ত হয়নি।'}
+      />
+    );
+  }
+
+  if (isLoading) return <LoadingSkeleton />;
+  if (isError || !db) return <ErrorState onRetry={refetch} />;
 
   return (
     <div className="space-y-6">

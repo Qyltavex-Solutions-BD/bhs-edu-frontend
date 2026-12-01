@@ -27,7 +27,7 @@ import {
 import {
   useCreateNoticeMutation,
   useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
+  useGetPublicWebsiteAcademicsQuery,
   useReorderCmsItemsMutation,
   useToggleCmsItemMutation,
   useUpdateAdmissionContentMutation,
@@ -35,7 +35,7 @@ import {
 } from '@/src/store/api';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import { exportToCsv, triggerPrint } from '@/src/lib/utils/cn';
-import { LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { CommonProfilePanel } from '@/src/components/shared/CommonProfilePanel';
 import {
   NoticeDocumentModal,
@@ -62,7 +62,7 @@ export function AdminDigitalEducationPage({
 }: {
   defaultTab?: 'resources' | 'classrooms';
 } = {}) {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteAcademicsQuery();
   const [toggleCms] = useToggleCmsItemMutation();
   const [upsertCms, { isLoading: saving }] = useUpsertCmsItemMutation();
   const [deleteCms] = useDeleteCmsItemMutation();
@@ -92,7 +92,8 @@ export function AdminDigitalEducationPage({
     isPublished: true,
   });
 
-  if (isLoading || !db) return <LoadingSkeleton />;
+  if (isLoading) return <LoadingSkeleton />;
+  if (isError || !db) return <ErrorState onRetry={refetch} />;
 
   const publishedResources = db.digitalResources.filter((r) => r.isPublished).length;
   const draftResources = db.digitalResources.length - publishedResources;

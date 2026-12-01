@@ -7,7 +7,7 @@ test('Application environment schema and fallback validation', async (t) => {
     const parsed = parseEnv({});
     assert.equal(parsed.NODE_ENV, 'development');
     assert.equal(parsed.NEXT_PUBLIC_API_URL, 'http://localhost:4000/api/v1');
-    assert.equal(parsed.NEXT_PUBLIC_USE_MOCK_API, true);
+    assert.equal(parsed.NEXT_PUBLIC_USE_MOCK_API, false);
     assert.equal(parsed.NEXT_PUBLIC_ENABLE_FUTURE_MODULES, false);
     assert.equal(parsed.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY, '');
   });

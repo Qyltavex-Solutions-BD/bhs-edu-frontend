@@ -17,9 +17,14 @@ export function PublicFooter({ school, contactInfo, quickLinks }: PublicFooterPr
     .filter((q) => q.isActive)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .slice(0, 6);
-  const address = contactInfo?.address || school?.address || 'ডাকঘর: ভোজেশ্বর, উপজেলা: নড়িয়া, জেলা: শরীয়তপুর।';
-  const phone = contactInfo?.phone || school?.phone || '+880 1711-200201';
-  const email = contactInfo?.email || school?.email || 'info@bhs.edu.bd';
+  const address = contactInfo?.address || school?.address || '';
+  const phone = contactInfo?.phone || school?.phone || '';
+  const email = contactInfo?.email || school?.email || '';
+  const metaParts = [
+    school?.establishedYear ? `স্থাপিত: ${school.establishedYear} খ্রি.` : null,
+    school?.eiin ? `EIIN: ${school.eiin}` : null,
+    school?.schoolCode || null,
+  ].filter(Boolean);
 
   return (
     <footer className="bg-surface border-t-2 border-t-primary/25 mt-16 no-print">
@@ -29,17 +34,22 @@ export function PublicFooter({ school, contactInfo, quickLinks }: PublicFooterPr
             <SchoolEmblem size={48} />
             <div>
               <h2 className="text-base font-bold text-primary leading-snug">
-                {school?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
+                {school?.name || 'প্রতিষ্ঠানের তথ্য লোড হচ্ছে...'}
               </h2>
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {`স্থাপিত: ${school?.establishedYear ?? 1978} খ্রি. · EIIN: ${school?.eiin ?? '113587'} · ${school?.schoolCode ?? 'BHS'}`}
-              </p>
+              {metaParts.length > 0 && (
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {metaParts.join(' · ')}
+                </p>
+              )}
             </div>
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            “{school?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}” —{' '}
-            {school?.description ?? 'শরীয়তপুর জেলার নড়িয়া উপজেলার ভোজেশ্বরের ঐতিহ্যবাহী মাধ্যমিক শিক্ষা প্রতিষ্ঠান (৬ষ্ঠ–১০ম শ্রেণি)।'}
-          </p>
+          {(school?.motto || school?.description) && (
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {school?.motto ? `“${school.motto}”` : ''}
+              {school?.motto && school?.description ? ' — ' : ''}
+              {school?.description ?? ''}
+            </p>
+          )}
         </div>
 
         <div>
@@ -83,25 +93,34 @@ export function PublicFooter({ school, contactInfo, quickLinks }: PublicFooterPr
           <h3 className="text-sm font-bold text-foreground mb-3">
             {'যোগাযোগ'}
           </h3>
-          <p className="flex items-start gap-2 text-sm leading-relaxed">
-            <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <span>{address}</span>
-          </p>
-          <p className="flex items-center gap-2 text-sm tabular-nums">
-            <Phone className="w-4 h-4 text-primary shrink-0" />
-            <span>{phone}</span>
-          </p>
-          <p className="flex items-center gap-2 text-sm">
-            <Mail className="w-4 h-4 text-primary shrink-0" />
-            <span>{email}</span>
-          </p>
+          {address && (
+            <p className="flex items-start gap-2 text-sm leading-relaxed">
+              <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <span>{address}</span>
+            </p>
+          )}
+          {phone && (
+            <p className="flex items-center gap-2 text-sm tabular-nums">
+              <Phone className="w-4 h-4 text-primary shrink-0" />
+              <span>{phone}</span>
+            </p>
+          )}
+          {email && (
+            <p className="flex items-center gap-2 text-sm">
+              <Mail className="w-4 h-4 text-primary shrink-0" />
+              <span>{email}</span>
+            </p>
+          )}
+          {!address && !phone && !email && (
+            <p className="text-sm text-muted-foreground">{'যোগাযোগের তথ্য পাওয়া যায়নি।'}</p>
+          )}
         </div>
       </div>
 
       <div className="border-t border-border">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
           <p>
-            © {'২০২৬'} {school?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}।{' '}
+            © {'২০২৬'} {school?.name ?? ''}{school?.name ? '। ' : ''}
             {'সর্বস্বত্ব সংরক্ষিত।'}
           </p>
 

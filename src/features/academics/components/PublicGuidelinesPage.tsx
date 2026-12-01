@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { BookOpen, FileText, ShieldCheck, Users } from 'lucide-react';
-import { EmptyState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { Button, Card } from '@/src/components/ui/primitives';
 import { useGetPublicWebsiteAcademicsQuery } from '@/src/store/api';
 
@@ -17,7 +17,7 @@ const DOC_TABS: Array<{ key: DocTab; label: string; icon: React.ComponentType<{ 
 
 export function PublicGuidelinesPage() {
   const [tab, setTab] = useState<DocTab>('STUDENT_RULES');
-  const { data: db, isLoading } = useGetPublicWebsiteAcademicsQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteAcademicsQuery();
 
   const docs = useMemo(() => {
     const all: any[] = db?.academicDocuments ?? [];
@@ -28,6 +28,14 @@ export function PublicGuidelinesPage() {
     return (
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
         <LoadingSkeleton rows={5} />
+      </div>
+    );
+  }
+
+  if (isError || !db) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }

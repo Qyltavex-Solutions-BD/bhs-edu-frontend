@@ -36,6 +36,7 @@ import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
+  ErrorState,
   getCampusPhoto,
   getNewsPhoto,
   InstitutionalArtwork,
@@ -61,9 +62,26 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 export function PublicCareerDetailPage() {
   const { id } = useParams();
   const careerId = typeof id === 'string' ? id : '';
-  const { data: car, isLoading } = useGetPublicCareerDetailQuery(careerId, { skip: !careerId });
+  const {
+    data: car,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useGetPublicCareerDetailQuery(careerId, { skip: !careerId });
   if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
-  if (!car) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
+  const errorStatus = (error as { status?: number } | undefined)?.status;
+  if (isError && errorStatus !== 404) {
+    return (
+      <div className="max-w-[1440px] mx-auto p-6">
+        <ErrorState
+          message={'নিয়োগ বিজ্ঞপ্তির তথ্য লোড করতে সমস্যা হয়েছে।'}
+          onRetry={refetch}
+        />
+      </div>
+    );
+  }
+  if (!car) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState title={'নিয়োগ বিজ্ঞপ্তিটি পাওয়া যায়নি'} /></div>;
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">
       <Link href="/careers" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">

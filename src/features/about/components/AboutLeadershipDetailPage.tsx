@@ -27,6 +27,7 @@ import {
   getLeadershipPortrait,
   getStaffPortrait,
   InstitutionalArtwork,
+  ErrorState,
   LoadingSkeleton,
   PageHeader,
   SchoolEmblem,
@@ -39,11 +40,19 @@ import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutLeadershipDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
-  if (isLoading || !db) {
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
+  if (isLoading) {
     return (
       <div className="max-w-[1440px] mx-auto p-6">
         <LoadingSkeleton rows={6} />
+      </div>
+    );
+  }
+
+  if (isError || !db) {
+    return (
+      <div className="max-w-[1440px] mx-auto p-6">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }

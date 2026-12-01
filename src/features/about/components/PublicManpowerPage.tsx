@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from '@/src/lib/navigation';
 import { Award, Building2, History, Layers, UserCheck, Users } from 'lucide-react';
-import { EmptyState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { Button, Card } from '@/src/components/ui/primitives';
 import { useGetPublicWebsiteManpowerQuery } from '@/src/features/content/api/content.api';
 
@@ -32,7 +32,7 @@ export function PublicManpowerPage() {
     TABS.some((t) => t.key === initialTab) ? initialTab : 'TEACHER'
   );
 
-  const { data, isLoading } = useGetPublicWebsiteManpowerQuery();
+  const { data, isLoading, isError, refetch } = useGetPublicWebsiteManpowerQuery();
 
   const staffList: any[] = data?.staff ?? [];
   const exTeachers: any[] = data?.exTeachers ?? [];
@@ -52,6 +52,14 @@ export function PublicManpowerPage() {
     return (
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
         <LoadingSkeleton rows={6} />
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }

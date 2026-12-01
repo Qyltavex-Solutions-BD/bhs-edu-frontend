@@ -26,6 +26,7 @@ import {
 } from '@/src/store/api';
 import {
   EmptyState,
+  ErrorState,
   getCampusPhoto,
   getCommitteePortrait,
   getLeadershipPortrait,
@@ -44,11 +45,37 @@ import { triggerPrint } from '@/src/lib/utils/cn';
 export function PublicTeacherDetailPage() {
   const { id } = useParams();
   const teacherId = typeof id === 'string' ? id : '';
-  const { data: teacher, isLoading } = useGetPublicTeacherDetailQuery(teacherId, { skip: !teacherId });
-  const { data: teacherList } = useGetPublicWebsiteTeachersQuery();
-  const { data: layout } = useGetPublicWebsiteLayoutQuery();
+  const {
+    data: teacher,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useGetPublicTeacherDetailQuery(teacherId, { skip: !teacherId });
+  const {
+    data: teacherList,
+    isError: listError,
+    refetch: refetchList,
+  } = useGetPublicWebsiteTeachersQuery();
+  const {
+    data: layout,
+    isError: layoutError,
+    refetch: refetchLayout,
+  } = useGetPublicWebsiteLayoutQuery();
 
   if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+
+  const errorStatus = (error as { status?: number } | undefined)?.status;
+  if (isError && errorStatus !== 404) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12">
+        <ErrorState
+          message={'শিক্ষকের বিস্তারিত তথ্য লোড করতে সমস্যা হয়েছে।'}
+          onRetry={refetch}
+        />
+      </div>
+    );
+  }
 
   if (!teacher) {
     return (
@@ -68,7 +95,7 @@ export function PublicTeacherDetailPage() {
   const dept = teacher.department;
   const assignments = teacher.teacherAssignments ?? [];
   const portraitSrc = getStaffPortrait(teacher.photo, teacher.gender, teacher.id);
-  const schoolName = layout?.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়';
+  const schoolName = layout?.schoolProfile?.name ?? '';
   const otherTeachers = (teacherList?.teachers ?? [])
     .filter((s) => s.staffType === StaffType.TEACHER && s.id !== teacher.id)
     .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
@@ -81,9 +108,19 @@ export function PublicTeacherDetailPage() {
           <ArrowLeft className="w-4 h-4" />
           {'শিক্ষকমণ্ডলীর তালিকায় ফিরুন'}
         </Link>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {schoolName}
-        </span>
+        {layoutError ? (
+          <button
+            type="button"
+            onClick={() => refetchLayout()}
+            className="text-xs text-destructive hover:underline cursor-pointer"
+          >
+            {'প্রতিষ্ঠানের নাম লোড হয়নি · পুনরায় চেষ্টা'}
+          </button>
+        ) : (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {schoolName}
+          </span>
+        )}
       </div>
 
       {/* Editorial Portrait Profile Card */}
@@ -181,7 +218,12 @@ export function PublicTeacherDetailPage() {
       )}
 
       {/* Other Faculty Members Strip */}
-      {otherTeachers.length > 0 && (
+      {listError ? (
+        <ErrorState
+          message={'অন্যান্য শিক্ষকের তালিকা লোড করতে সমস্যা হয়েছে।'}
+          onRetry={refetchList}
+        />
+      ) : otherTeachers.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-foreground">

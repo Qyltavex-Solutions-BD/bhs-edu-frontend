@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getCommitteePortrait,
@@ -39,7 +39,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutOverviewPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   useEffect(() => {
     if (isLoading || typeof window === 'undefined') return;
     if (window.location.hash === '#mission-vision') {
@@ -47,13 +47,14 @@ export function AboutOverviewPage() {
     }
   }, [isLoading]);
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-8">
       <PageHeader
         title={'বিদ্যালয় পরিচিতি'}
-        description={db.schoolProfile?.address ?? 'ভোজেশ্বর, নড়িয়া, শরীয়তপুর।'}
+        description={db.schoolProfile?.address ?? ''}
       />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-5">
@@ -61,7 +62,7 @@ export function AboutOverviewPage() {
             <div className="flex items-center gap-4">
               <SchoolEmblem size={64} />
               <div>
-                <h2 className="text-xl font-bold text-primary">{db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}</h2>
+                <h2 className="text-xl font-bold text-primary">{db.schoolProfile?.name ?? '—'}</h2>
                 <p className="text-sm text-muted-foreground tabular-nums">
                   {db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'} · EIIN: {formatYear(Number(db.schoolProfile?.eiin || 113587), 'bn')} · কোড: {db.schoolProfile?.schoolCode ?? 'BHS'} · স্থাপিত{' '}
                   {formatYear(db.schoolProfile?.establishedYear ?? 1978, 'bn')}
@@ -70,7 +71,7 @@ export function AboutOverviewPage() {
             </div>
             <p className="text-base text-foreground/90 leading-relaxed">{db.schoolProfile?.description}</p>
             <p className="text-sm font-medium text-primary pt-3 border-t border-border">
-              {'মূলমন্ত্র:'} “{db.schoolProfile?.motto ?? 'শিক্ষাই আলো, জ্ঞানই শক্তি'}”
+              {'মূলমন্ত্র:'} “{db.schoolProfile?.motto ?? '—'}”
             </p>
           </Card>
 
@@ -86,7 +87,7 @@ export function AboutOverviewPage() {
           </section>
         </div>
         <div className="lg:col-span-5 space-y-4">
-          <InstitutionalArtwork variant="campus-heritage" title={db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'} subtitle="স্থাপিত ১৯৭৮ · ভোজেশ্বর উচ্চ বিদ্যালয়" className="h-56" />
+          <InstitutionalArtwork variant="campus-heritage" title={db.schoolProfile?.name ?? ''} subtitle={db.schoolProfile?.establishedYear ? `স্থাপিত ${formatYear(db.schoolProfile.establishedYear, 'bn')} · ${db.schoolProfile?.name ?? ''}` : ''} className="h-56" />
           <Card className="p-5 space-y-3">
             <h3 className="text-base font-bold text-foreground">{'সম্পর্কিত বিভাগ'}</h3>
             <div className="grid grid-cols-2 gap-2.5 text-sm">

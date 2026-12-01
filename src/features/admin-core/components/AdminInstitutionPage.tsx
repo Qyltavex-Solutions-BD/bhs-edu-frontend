@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import {
   useAddSyllabusEntryMutation,
-  useGetBootstrapQuery,
+  useGetAdminCmsBundleQuery,
   useRemoveSyllabusEntryMutation,
   useRemoveSyllabusFileMutation,
   useReorderCmsItemsMutation,
@@ -29,6 +29,7 @@ import { PrintableIdCardSheet } from '@/src/components/print/PrintDocuments';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import { exportToCsv, triggerPrint } from '@/src/lib/utils/cn';
 import {
+  ErrorState,
   getCommitteePortrait,
   LoadingSkeleton,
   PageHeader,
@@ -81,7 +82,7 @@ export function AdminInstitutionPage({
 }: {
   defaultTab?: 'profile' | 'content' | 'facilities' | 'administrators' | 'committee' | 'quick-links';
 }) {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading, isError, refetch } = useGetAdminCmsBundleQuery();
   const [updateProfile, { isLoading: saving }] = useUpdateSchoolProfileMutation();
   const [toggleCms] = useToggleCmsItemMutation();
   const [reorderCms] = useReorderCmsItemsMutation();
@@ -98,17 +99,18 @@ export function AdminInstitutionPage({
   const [vision, setVision] = useState('');
   const [initialized, setInitialized] = useState(false);
 
-  if (isLoading || !db) return <LoadingSkeleton />;
+  if (isLoading) return <LoadingSkeleton />;
+  if (isError || !db) return <ErrorState onRetry={refetch} />;
 
   if (!initialized) {
-    setName(db.schoolProfile.name);
-    setEiin(db.schoolProfile.eiin ?? '');
-    setSchoolCode(db.schoolProfile.schoolCode ?? '');
-    setPhone(db.schoolProfile.phone ?? '');
-    setEmail(db.schoolProfile.email ?? '');
-    setAddress(db.schoolProfile.address);
-    setMission(db.schoolProfile.mission ?? '');
-    setVision(db.schoolProfile.vision ?? '');
+    setName(db.schoolProfile?.name ?? '');
+    setEiin(db.schoolProfile?.eiin ?? '');
+    setSchoolCode(db.schoolProfile?.schoolCode ?? '');
+    setPhone(db.schoolProfile?.phone ?? '');
+    setEmail(db.schoolProfile?.email ?? '');
+    setAddress(db.schoolProfile?.address ?? '');
+    setMission(db.schoolProfile?.mission ?? '');
+    setVision(db.schoolProfile?.vision ?? '');
     setInitialized(true);
   }
 
@@ -148,7 +150,7 @@ export function AdminInstitutionPage({
             <div className="flex items-center gap-4 pb-4 border-b border-border">
               <SchoolEmblem size={64} />
               <div>
-                <p className="font-bold text-base text-foreground">{db.schoolProfile.name}</p>
+                <p className="font-bold text-base text-foreground">{db.schoolProfile?.name ?? ''}</p>
                 <p className="text-sm text-muted-foreground">
                   {'অফিসিয়াল BHS মনোগ্রাম (হেডার, পোর্টাল ও সকল A4 প্রিন্ট ডকুমেন্টে ব্যবহৃত)'}
                 </p>

@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getCommitteePortrait,
@@ -38,8 +38,9 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutLeadershipPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const published = db.leadershipMessages.filter((m) => m.isPublished);
 

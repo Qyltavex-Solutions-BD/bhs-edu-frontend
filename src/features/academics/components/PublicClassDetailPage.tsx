@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useGetPublicWebsiteAcademicsQuery } from '@/src/store/api';
 import { formatDateLong, formatNumber, formatTime12h } from '@/src/lib/formatters';
-import {
+import { ErrorState,
   EmptyState,
   InstitutionalArtwork,
   LoadingSkeleton,
@@ -211,10 +211,11 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
 export function PublicClassDetailPage() {
   const { id, classId } = useParams();
   const targetClassId = id ?? classId;
-  const { data: db, isLoading } = useGetPublicWebsiteAcademicsQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteAcademicsQuery();
   const [groupFilter, setGroupFilter] = useState<string>('ALL');
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const cls = db.classes.find((c) => c.id === targetClassId);
   if (!cls) {

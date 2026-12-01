@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useGetPublicNoticesQuery } from '@/src/features/notices/api/notices.api';
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
-import { LoadingSkeleton } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton } from '@/src/components/shared/Feedback';
 import { NoticeDocumentModal } from '@/src/components/shared/NoticeDocumentViewer';
 import type { Notice } from '@/src/types/entities';
 
@@ -17,14 +17,22 @@ import { HomeNewsSection } from './HomeNewsSection';
 import { HomeContactMapSection } from './HomeContactMapSection';
 
 export function HomePage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   const { data: noticePage, isError: noticesError, isLoading: loadingNotices, refetch: refetchNotices } = useGetPublicNoticesQuery({ limit: 20 });
   const [previewNotice, setPreviewNotice] = useState<Notice | null>(null);
 
-  if (isLoading || !db) {
+  if (isLoading) {
     return (
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-24 pb-12">
         <LoadingSkeleton rows={8} />
+      </div>
+    );
+  }
+
+  if (isError || !db) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-24 pb-12">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }
@@ -37,10 +45,10 @@ export function HomePage() {
     db.leadershipMessages.find((m) => m.type === 'PRINCIPAL' && m.isPublished) ||
     db.leadershipMessages[0];
 
-  const schoolName = db.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়';
+  const schoolName = db.schoolProfile?.name ?? '';
   const resolvedContact = db.contactInfo ?? {
     id: 'contact-fallback',
-    address: db.schoolProfile?.address ?? 'ভোজেশ্বর, নড়িয়া, শরীয়তপুর।',
+    address: db.schoolProfile?.address ?? '',
     phone: db.schoolProfile?.phone ?? '',
     email: db.schoolProfile?.email ?? '',
     mapUrl: null,

@@ -33,7 +33,7 @@ import { MasonryPhotoAlbum } from 'react-photo-album';
 
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getNewsPhoto,
@@ -58,10 +58,11 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicGalleryListPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('ALL');
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const published = db.galleries.filter((g) => g.isPublished);
   const categories = Array.from(

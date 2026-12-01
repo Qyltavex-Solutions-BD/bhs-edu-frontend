@@ -86,15 +86,19 @@ export function PublicHeader({
           />
           <div className="min-w-0 leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
             <span className="block font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-[265px]">
-              {school?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
+              {school?.name || 'বিদ্যালয় পোর্টাল'}
             </span>
-            <span className="hidden sm:block text-sm font-medium text-white/95">
-              <span className="font-semibold text-white">BHS</span>
-              <span className="mx-1.5 text-white/75" aria-hidden="true">
-                ·
+            {(school?.schoolCode || school?.address) && (
+              <span className="hidden sm:block text-sm font-medium text-white/95">
+                {school?.schoolCode && <span className="font-semibold text-white">{school.schoolCode}</span>}
+                {school?.schoolCode && school?.address && (
+                  <span className="mx-1.5 text-white/75" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                {school?.address}
               </span>
-              {'ভোজেশ্বর, নড়িয়া, শরীয়তপুর'}
-            </span>
+            )}
           </div>
         </Link>
 

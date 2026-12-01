@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getCommitteePortrait,
@@ -38,7 +38,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function AboutHistoryPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const archivePhotos = useMemo(
@@ -106,7 +106,8 @@ export function AboutHistoryPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxIdx, archivePhotos.length]);
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton rows={6} /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton rows={6} /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const historyItems = db.institutionContents.filter(
     (c) =>

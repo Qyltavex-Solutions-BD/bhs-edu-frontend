@@ -6,7 +6,7 @@ const envSchema = z.object({
   NEXT_PUBLIC_USE_MOCK_API: z
     .string()
     .optional()
-    .transform((val) => val !== 'false'),
+    .transform((val) => val === 'true'),
   NEXT_PUBLIC_ENABLE_FUTURE_MODULES: z
     .string()
     .optional()

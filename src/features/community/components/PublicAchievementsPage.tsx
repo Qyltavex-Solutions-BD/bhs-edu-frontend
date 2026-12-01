@@ -33,7 +33,7 @@ import { MasonryPhotoAlbum } from 'react-photo-album';
 
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getNewsPhoto,
@@ -58,12 +58,13 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicAchievementsPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const filtered = db.achievements
     .filter((a) => a.isPublished)

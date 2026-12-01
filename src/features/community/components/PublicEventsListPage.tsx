@@ -33,7 +33,7 @@ import { MasonryPhotoAlbum } from 'react-photo-album';
 
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getNewsPhoto,
@@ -58,8 +58,9 @@ import { cn } from '@/src/lib/utils/cn';
 type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicEventsListPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const sortedEvents = [...db.events]
     .filter((e) => e.isPublished)

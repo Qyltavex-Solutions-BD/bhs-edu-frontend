@@ -11,7 +11,7 @@ import {
 } from '../api/public-results.api';
 import { formatNumber } from '@/src/lib/formatters';
 import { Button, Card, FormField, Input, Select } from '@/src/components/ui/primitives';
-import { LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { StatusBadge } from '@/src/components/shared/StatusBadge';
 import { PrintableMarksheet } from '@/src/components/print/PrintDocuments';
 import { triggerPrint } from '@/src/lib/utils/cn';
@@ -20,7 +20,7 @@ import { ResultPublicationStatus } from '@/src/types/enums';
 export function PublicResultSearchPage() {
   const [params] = useSearchParams();
   const schoolProfile = useLiveSchoolProfile();
-  const { data: catalog, isLoading } = useGetPublicResultsCatalogQuery();
+  const { data: catalog, isLoading, isError, refetch } = useGetPublicResultsCatalogQuery();
   const [searchResult, { data: resData, isLoading: searching, reset: resetMutation }] =
     useSearchPublicResultMutation();
   const [examId, setExamId] = useState(params.get('examId') ?? '');
@@ -28,10 +28,18 @@ export function PublicResultSearchPage() {
   const [roll, setRoll] = useState('');
   const [studentIdOrReg, setStudentIdOrReg] = useState('');
 
-  if (isLoading || !catalog) {
+  if (isLoading) {
     return (
       <div className="max-w-[1440px] mx-auto p-6">
         <LoadingSkeleton />
+      </div>
+    );
+  }
+
+  if (isError || !catalog) {
+    return (
+      <div className="max-w-[1440px] mx-auto p-6">
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }

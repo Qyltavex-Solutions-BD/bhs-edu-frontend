@@ -29,7 +29,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const { data: layout } = useGetPublicWebsiteLayoutQuery();
+  const { data: layout, isError: layoutError, refetch: refetchLayout } = useGetPublicWebsiteLayoutQuery();
   const { data: teacherData } = useGetPublicWebsiteTeachersQuery(undefined, { skip: !searchOpen });
   const pathname = usePathname();
   const router = useRouter();
@@ -127,7 +127,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
     setMobileOpen(true);
   };
 
-  const { data: noticePage } = useGetPublicNoticesQuery({ limit: 20 });
+  const { data: noticePage, isError: noticesError, refetch: refetchNotices } = useGetPublicNoticesQuery({ limit: 20 });
   const publicNotices = noticePage?.items;
   const school = layout?.schoolProfile ?? undefined;
   const portalUrl = auth.isAuthenticated
@@ -272,6 +272,24 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main id="main-content" className="flex-1">
+        {(layoutError || noticesError) && (
+          <div
+            role="alert"
+            className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-300 dark:border-amber-800 px-4 py-2 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-center gap-3"
+          >
+            <span>{'সার্ভার থেকে কিছু সাধারণ তথ্য লোড করতে সমস্যা হয়েছে।'}</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (layoutError) void refetchLayout();
+                if (noticesError) void refetchNotices();
+              }}
+              className="underline font-semibold hover:opacity-80 cursor-pointer"
+            >
+              {'পুনরায় চেষ্টা করুন'}
+            </button>
+          </div>
+        )}
         {children}
       </main>
 

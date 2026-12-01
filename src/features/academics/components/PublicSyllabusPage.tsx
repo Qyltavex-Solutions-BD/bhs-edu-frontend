@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useGetPublicWebsiteAcademicsQuery } from '@/src/store/api';
 import { formatDateLong, formatNumber, formatTime12h } from '@/src/lib/formatters';
-import {
+import { ErrorState,
   EmptyState,
   InstitutionalArtwork,
   LoadingSkeleton,
@@ -210,7 +210,7 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
  * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 export function PublicSyllabusPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteAcademicsQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteAcademicsQuery();
   const [searchParams] = useSearchParams();
 
   const initialTab = searchParams.get('tab') === 'guidelines' ? 'guidelines' : 'syllabus';
@@ -226,7 +226,8 @@ export function PublicSyllabusPage() {
   const [previewFile, setPreviewFile] = useState<SyllabusFile | null>(null);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const sortedClasses = [...db.classes].sort((a, b) => a.numericValue - b.numericValue);
   const activeClass = sortedClasses.find((c) => c.id === selectedClassId) ?? sortedClasses[sortedClasses.length - 1];

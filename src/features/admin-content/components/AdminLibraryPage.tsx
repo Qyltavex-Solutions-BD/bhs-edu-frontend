@@ -27,7 +27,7 @@ import {
 import {
   useCreateNoticeMutation,
   useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
+  useGetPublicWebsiteAcademicsQuery,
   useReorderCmsItemsMutation,
   useToggleCmsItemMutation,
   useUpdateAdmissionContentMutation,
@@ -35,7 +35,7 @@ import {
 } from '@/src/store/api';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import { exportToCsv, triggerPrint } from '@/src/lib/utils/cn';
-import { LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { CommonProfilePanel } from '@/src/components/shared/CommonProfilePanel';
 import {
   NoticeDocumentModal,
@@ -58,7 +58,7 @@ import type { Notice, NoticeAttachmentType } from '@/src/types/entities';
 
 // 7.11 Library
 export function AdminLibraryPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteAcademicsQuery();
   const [upsertCms, { isLoading: saving }] = useUpsertCmsItemMutation();
   const [deleteCms] = useDeleteCmsItemMutation();
   const [toggleCms] = useToggleCmsItemMutation();
@@ -84,7 +84,8 @@ export function AdminLibraryPage() {
     isPublished: true,
   });
 
-  if (isLoading || !db) return <LoadingSkeleton />;
+  if (isLoading) return <LoadingSkeleton />;
+  if (isError || !db) return <ErrorState onRetry={refetch} />;
 
   const categories = Array.from(
     new Set(db.libraryBooks.map((b) => b.category).filter(Boolean))
@@ -111,7 +112,7 @@ export function AdminLibraryPage() {
       <PageHeader
         title={'গ্রন্থাগার ব্যবস্থাপনা'}
         description={
-          db.libraryProfile.description ??
+          db.libraryProfile?.description ??
           'বিদ্যালয় গ্রন্থাগারের বইয়ের তালিকা, বিভাগ ও বিনামূল্যে পাঠ্যপুস্তক বিতরণ রেকর্ড।'
         }
         actions={

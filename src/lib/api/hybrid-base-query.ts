@@ -170,7 +170,7 @@ export const hybridBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async
     ) ||
     /^\/cms\/(?!toggle$|upsert$|delete$|reorder$)/.test(request.url);
 
-  if (!requireLiveApi && (useMockApi || request.url === '/bootstrap')) {
+  if (!requireLiveApi && useMockApi) {
     const mockResult = await handleMockRequest(request.url, method, request.body);
     return mockResult.error
       ? { error: mockResult.error }
@@ -206,7 +206,7 @@ export const hybridBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async
 
   const status = typeof result.error.status === 'number' ? result.error.status : 500;
 
-  if (!requireLiveApi && (status === 404 || result.error.status === 'FETCH_ERROR')) {
+  if (useMockApi && !requireLiveApi && (status === 404 || result.error.status === 'FETCH_ERROR')) {
     const fallback = await handleMockRequest(request.url, method, request.body);
     if (!fallback.error) return { data: fallback.data };
   }

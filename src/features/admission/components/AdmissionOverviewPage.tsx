@@ -14,7 +14,7 @@ import {
 import { toast } from 'sonner';
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatBdt, formatDateLong } from '@/src/lib/formatters';
-import { LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton, PageHeader, SchoolEmblem } from '@/src/components/shared/Feedback';
 import { Button, Card, Input } from '@/src/components/ui/primitives';
 import { StatusBadge } from '@/src/components/shared/StatusBadge';
 import { PrintableAdmissionAdmitCard } from '@/src/components/print/PrintDocuments';
@@ -33,9 +33,9 @@ import {
 import { buildDefaultAdmissionValues } from '@/src/features/admission/mappers';
 
 export function AdmissionOverviewPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
-  if (!db.admissionContent) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db || !db.admissionContent) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   const adm = db.admissionContent;
   const isAdmissionOpen = (adm.admissionStatus ?? 'OPEN') === 'OPEN';

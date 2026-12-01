@@ -34,7 +34,7 @@ import { MasonryPhotoAlbum } from 'react-photo-album';
 import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { resolveMediaUrl } from '@/src/lib/media-url';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getNewsPhoto,
@@ -61,8 +61,9 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicGalleryDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
   const gal = db.galleries.find((g) => g.id === id && g.isPublished);
   if (!gal) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
   const items = [...db.galleryMedia.filter((m) => m.galleryId === gal.id)].sort(

@@ -35,6 +35,7 @@ import { useGetPublicWebsiteHomeQuery } from '@/src/store/api';
 import { formatDateLong, formatDateShort, formatNumber } from '@/src/lib/formatters';
 import {
   EmptyState,
+  ErrorState,
   getCampusPhoto,
   getNewsPhoto,
   InstitutionalArtwork,
@@ -59,10 +60,11 @@ type NoticeTab = 'all' | 'urgent' | 'exam' | 'admission';
 
 export function PublicNewsDetailPage() {
   const { id } = useParams();
-  const { data: db, isLoading } = useGetPublicWebsiteHomeQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteHomeQuery();
   if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
-  const item = db?.news.find((n) => n.id === id);
-  if (!item || !db) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
+  const item = db.news.find((n) => n.id === id);
+  if (!item) return <div className="max-w-[1440px] mx-auto p-6"><EmptyState title={'সংবাদটি পাওয়া যায়নি'} /></div>;
 
   const paragraphs = item.description
     .split(/\n\s*\n/)

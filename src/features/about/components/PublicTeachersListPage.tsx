@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useGetPublicWebsiteTeachersQuery } from '@/src/store/api';
-import {
+import { ErrorState,
   EmptyState,
   getCampusPhoto,
   getCommitteePortrait,
@@ -38,7 +38,7 @@ import { InstitutionContentType, StaffStatus, StaffType } from '@/src/types/enum
 import { triggerPrint } from '@/src/lib/utils/cn';
 
 export function PublicTeachersListPage() {
-  const { data: db, isLoading } = useGetPublicWebsiteTeachersQuery();
+  const { data: db, isLoading, isError, refetch } = useGetPublicWebsiteTeachersQuery();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
   const deptFilter = searchParams.get('dept') ?? 'ALL';
@@ -90,7 +90,8 @@ export function PublicTeachersListPage() {
       .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
   }, [db, search, deptFilter, typeFilter]);
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isError || !db) return <div className="max-w-[1440px] mx-auto p-6"><ErrorState onRetry={refetch} /></div>;
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">

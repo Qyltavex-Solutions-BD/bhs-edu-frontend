@@ -24,18 +24,16 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useGetExamsQuery } from '@/src/store/api';
+import { useGetStudentsQuery } from '@/src/features/students/api/students.api';
+import { useGetStaffQuery } from '@/src/features/staff/api/staff.api';
 import {
-  useCreateNoticeMutation,
-  useDeleteCmsItemMutation,
-  useGetBootstrapQuery,
-  useReorderCmsItemsMutation,
-  useToggleCmsItemMutation,
-  useUpdateAdmissionContentMutation,
-  useUpsertCmsItemMutation,
-} from '@/src/store/api';
+  useGetAttendanceAcademicYearsQuery,
+  useGetAttendanceReportsQuery,
+} from '@/src/features/attendance/api/attendance.api';
 import { formatDateShort, formatNumber } from '@/src/lib/formatters';
 import { exportToCsv, triggerPrint } from '@/src/lib/utils/cn';
-import { LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
+import { ErrorState, LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
 import { CommonProfilePanel } from '@/src/components/shared/CommonProfilePanel';
 import {
   NoticeDocumentModal,
@@ -58,14 +56,55 @@ import type { Notice, NoticeAttachmentType } from '@/src/types/entities';
 
 // 7.11 Library
 export function AdminReportsPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
-  if (isLoading || !db) return <LoadingSkeleton />;
+  const {
+    data: studentsRes,
+    isLoading: loadingStudents,
+    isError: errorStudents,
+    refetch: refetchStudents,
+  } = useGetStudentsQuery({ page: 1, limit: 200 });
+  const {
+    data: staffList,
+    isLoading: loadingStaff,
+    isError: errorStaff,
+    refetch: refetchStaff,
+  } = useGetStaffQuery();
+  const {
+    data: examsList,
+    isLoading: loadingExams,
+    isError: errorExams,
+    refetch: refetchExams,
+  } = useGetExamsQuery();
+  const { data: years } = useGetAttendanceAcademicYearsQuery();
+  const activeYearId = years?.find((y) => y.isActive)?.id ?? years?.[0]?.id ?? '';
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const { data: attendanceReport } = useGetAttendanceReportsQuery(
+    { academicYearId: activeYearId, month: currentMonth, view: 'summary' },
+    { skip: !activeYearId }
+  );
+
+  if (loadingStudents || loadingStaff || loadingExams) return <LoadingSkeleton />;
+  if (errorStudents || errorStaff || errorExams) {
+    return (
+      <ErrorState
+        onRetry={() => {
+          refetchStudents();
+          refetchStaff();
+          refetchExams();
+        }}
+      />
+    );
+  }
+
+  const students = studentsRes?.items ?? [];
+  const staff = staffList ?? [];
+  const exams = Array.isArray(examsList) ? examsList : (examsList?.items ?? []);
+  const attendances = attendanceReport?.view === 'summary' ? attendanceReport.summaryRows : [];
 
   const reportCards = [
-    { titleBn: 'শিক্ষার্থী পরিসংখ্যান ও তালিকা', titleEn: 'Student Enrollment Report', rows: db.students, file: 'students-report.csv' },
-    { titleBn: 'হাজিরা সারসংক্ষেপ রিপোর্ট', titleEn: 'Attendance Summary Report', rows: db.attendances.slice(0, 60), file: 'attendance-report.csv' },
-    { titleBn: 'পরীক্ষা ও ফলাফল সারসংক্ষেপ', titleEn: 'Examination Results Summary', rows: db.resultSummaries, file: 'results-report.csv' },
-    { titleBn: 'শিক্ষক ও কর্মচারী ডিরেক্টরি', titleEn: 'Staff & Faculty Report', rows: db.staff, file: 'staff-report.csv' },
+    { titleBn: 'শিক্ষার্থী পরিসংখ্যান ও তালিকা', titleEn: 'Student Enrollment Report', rows: students, file: 'students-report.csv' },
+    { titleBn: 'হাজিরা সারসংক্ষেপ রিপোর্ট', titleEn: 'Attendance Summary Report', rows: attendances.slice(0, 60), file: 'attendance-report.csv' },
+    { titleBn: 'পরীক্ষা ও ফলাফল সারসংক্ষেপ', titleEn: 'Examination Results Summary', rows: exams, file: 'results-report.csv' },
+    { titleBn: 'শিক্ষক ও কর্মচারী ডিরেক্টরি', titleEn: 'Staff & Faculty Report', rows: staff, file: 'staff-report.csv' },
   ];
 
   return (

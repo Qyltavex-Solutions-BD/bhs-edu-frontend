@@ -292,7 +292,7 @@ const QUICK_HELP_LINKS = [
 ];
 
 export function PublicFaqView() {
-  const { data: db } = useGetPublicWebsiteLayoutQuery();
+  const { data: db, isLoading: layoutLoading, isError: layoutError, refetch: refetchLayout } = useGetPublicWebsiteLayoutQuery();
   const [activeCategory, setActiveCategory] = useState<FaqCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
@@ -593,42 +593,63 @@ export function PublicFaqView() {
             </div>
 
             <div className="space-y-2.5 text-sm pt-2 border-t border-border">
-              <p className="flex items-start gap-2.5 text-muted-foreground">
-                <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>
-                  {'রবিবার – বৃহস্পতিবার, সকাল ১০:০০ – বিকাল ৪:০০'}
-                </span>
-              </p>
-              {db?.contactInfo?.phone && (
-                <a
-                  href={`tel:${db.contactInfo.phone.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-2.5 text-foreground font-semibold hover:text-primary tabular-nums transition-colors"
-                >
-                  <Phone className="w-4 h-4 text-primary shrink-0" />
-                  <span>{db.contactInfo.phone}</span>
-                </a>
+              {layoutLoading && (
+                <p className="text-muted-foreground">{'যোগাযোগের তথ্য লোড হচ্ছে...'}</p>
               )}
-              {db?.contactInfo?.email && (
-                <a
-                  href={`mailto:${db.contactInfo.email}`}
-                  className="flex items-center gap-2.5 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Mail className="w-4 h-4 text-primary shrink-0" />
-                  <span>{db.contactInfo.email}</span>
-                </a>
+              {layoutError && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-1.5">
+                  <p className="text-xs text-destructive font-medium">
+                    {'যোগাযোগের তথ্য লোড করা যায়নি।'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refetchLayout()}
+                    className="text-xs font-semibold text-primary underline cursor-pointer"
+                  >
+                    {'পুনরায় চেষ্টা করুন'}
+                  </button>
+                </div>
               )}
-              {db?.contactInfo?.address && (
-                <p className="flex items-start gap-2.5 text-muted-foreground leading-relaxed">
-                  <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <span>{db.contactInfo.address}</span>
-                </p>
+              {!layoutLoading && !layoutError && (
+                <>
+                  <p className="flex items-start gap-2.5 text-muted-foreground">
+                    <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>
+                      {'রবিবার – বৃহস্পতিবার, সকাল ১০:০০ – বিকাল ৪:০০'}
+                    </span>
+                  </p>
+                  {db?.contactInfo?.phone && (
+                    <a
+                      href={`tel:${db.contactInfo.phone.replace(/\s+/g, '')}`}
+                      className="flex items-center gap-2.5 text-foreground font-semibold hover:text-primary tabular-nums transition-colors"
+                    >
+                      <Phone className="w-4 h-4 text-primary shrink-0" />
+                      <span>{db.contactInfo.phone}</span>
+                    </a>
+                  )}
+                  {db?.contactInfo?.email && (
+                    <a
+                      href={`mailto:${db.contactInfo.email}`}
+                      className="flex items-center gap-2.5 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <Mail className="w-4 h-4 text-primary shrink-0" />
+                      <span>{db.contactInfo.email}</span>
+                    </a>
+                  )}
+                  {db?.contactInfo?.address && (
+                    <p className="flex items-start gap-2.5 text-muted-foreground leading-relaxed">
+                      <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <span>{db.contactInfo.address}</span>
+                    </p>
+                  )}
+                </>
               )}
             </div>
 
             <div className="pt-2 flex flex-col gap-2">
               <Link href="/contact" className="block">
                 <Button variant="primary" className="w-full">
-                  <span>{'যোগাযোগ ও বার্তা পাঠান'}</span>
+                  <span>{'যোগাযোগের তথ্য দেখুন'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
@@ -663,17 +684,23 @@ export function PublicFaqView() {
           </Card>
 
           {/* Institutional Trust Note */}
-          <div className="rounded-xl bg-surface-muted/50 border border-border p-4 flex items-start gap-3">
-            <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <div className="text-sm text-muted-foreground leading-relaxed">
-              <p className="font-semibold text-foreground">
-                {db?.schoolProfile?.name ?? 'ভোজেশ্বর উচ্চ বিদ্যালয়'}
-              </p>
-              <p className="mt-0.5 tabular-nums text-sm">
-                {`EIIN: ${db?.schoolProfile?.eiin ?? '113587'} · স্থাপিত: ১৯৭৮ খ্রি. · ৬ষ্ঠ–১০ম শ্রেণি`}
-              </p>
+          {db?.schoolProfile && (
+            <div className="rounded-xl bg-surface-muted/50 border border-border p-4 flex items-start gap-3">
+              <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <div className="text-sm text-muted-foreground leading-relaxed">
+                <p className="font-semibold text-foreground">
+                  {db.schoolProfile.name}
+                </p>
+                <p className="mt-0.5 tabular-nums text-sm">
+                  {[
+                    db.schoolProfile.eiin ? `EIIN: ${db.schoolProfile.eiin}` : null,
+                    db.schoolProfile.establishedYear ? `স্থাপিত: ${db.schoolProfile.establishedYear} খ্রি.` : null,
+                    '৬ষ্ঠ–১০ম শ্রেণি',
+                  ].filter(Boolean).join(' · ')}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </aside>
       </div>
     </div>
