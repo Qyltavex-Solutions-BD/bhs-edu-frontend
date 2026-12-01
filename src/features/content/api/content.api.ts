@@ -1,6 +1,7 @@
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { baseApi } from '@/src/lib/api/base-api';
 import type { ApiError } from '@/src/lib/api/hybrid-base-query';
+import type { MockDatabase } from '@/src/mocks/seed';
 import type {
   Achievement,
   Administrator,
@@ -337,6 +338,34 @@ export const contentApi = baseApi.injectEndpoints({
       providesTags: ['Staff', 'Institution'],
     }),
 
+    getPublicWebsiteAcademics: builder.query<MockDatabase, void>({
+      query: () => ({ url: '/public/website/academics', method: 'GET' }),
+      transformResponse: (res: unknown) => unwrapResponse<MockDatabase>(res),
+      providesTags: ['Academic', 'Institution'],
+    }),
+
+    getPublicWebsiteManpower: builder.query<any, string | void>({
+      query: (type) => ({
+        url: '/public/website/manpower',
+        method: 'GET',
+        params: type ? { type } : undefined,
+      }),
+      transformResponse: (res: unknown) => unwrapResponse<any>(res),
+      providesTags: ['Staff', 'Institution'],
+    }),
+
+    getPublicWebsiteVideos: builder.query<any, void>({
+      query: () => ({ url: '/public/website/videos', method: 'GET' }),
+      transformResponse: (res: unknown) => unwrapResponse<any>(res),
+      providesTags: ['Institution'],
+    }),
+
+    getPublicWebsiteCoCurricular: builder.query<any, void>({
+      query: () => ({ url: '/public/website/co-curricular', method: 'GET' }),
+      transformResponse: (res: unknown) => unwrapResponse<any>(res),
+      providesTags: ['Institution'],
+    }),
+
     getAdminCmsBundle: builder.query<AdminCmsBundle, void>({
       async queryFn(_arg, _api, _extra, baseQuery) {
         const requests = [
@@ -603,6 +632,10 @@ export const {
   useGetPublicGalleryDetailQuery,
   useGetPublicCareerDetailQuery,
   useGetPublicTeacherDetailQuery,
+  useGetPublicWebsiteAcademicsQuery,
+  useGetPublicWebsiteManpowerQuery,
+  useGetPublicWebsiteVideosQuery,
+  useGetPublicWebsiteCoCurricularQuery,
   useGetAdminCmsBundleQuery,
   useUploadCmsMediaMutation,
   useUpdateCmsProfileMutation,

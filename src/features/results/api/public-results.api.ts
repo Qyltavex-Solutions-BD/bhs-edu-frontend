@@ -61,8 +61,27 @@ export interface PublicResultSearchRequest {
   studentIdOrReg?: string;
 }
 
+export interface PublicResultsCatalogResponse {
+  academicYears: Array<{ id: string; name: string; isActive: boolean }>;
+  classes: Array<{ id: string; name: string; nameBn: string; numericValue: number }>;
+  exams: Array<{
+    id: string;
+    name: string;
+    examType: string;
+    classId: string;
+    academicYearId: string;
+    resultStatus: string;
+    publishedAt?: string | null;
+  }>;
+}
+
 export const publicResultsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getPublicResultsCatalog: builder.query<PublicResultsCatalogResponse, void>({
+      query: () => ({ url: '/public/results/catalog', method: 'GET' }),
+      transformResponse: (res: { data: PublicResultsCatalogResponse }) => res.data,
+      providesTags: ['Academic'],
+    }),
     searchPublicResult: builder.mutation<
       PublicResultSearchResponse,
       PublicResultSearchRequest
@@ -76,5 +95,8 @@ export const publicResultsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useSearchPublicResultMutation } = publicResultsApi;
+export const {
+  useGetPublicResultsCatalogQuery,
+  useSearchPublicResultMutation,
+} = publicResultsApi;
 

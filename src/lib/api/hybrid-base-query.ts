@@ -165,7 +165,7 @@ export const hybridBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async
   );
 
   const requireLiveApi =
-    /^\/(?:notifications|notices|auth|academic|staff|attendance|admin|users|audit-logs|finance|examination|institution|digital-education|quick-links|public\/website)(?:[/?]|$)/.test(
+    /^\/(?:notifications|notices|auth|academic|staff|attendance|admin|users|audit-logs|finance|examination|institution|digital-education|quick-links|public\/website|public\/results)(?:[/?]|$)/.test(
       request.url
     ) ||
     /^\/cms\/(?!toggle$|upsert$|delete$|reorder$)/.test(request.url);

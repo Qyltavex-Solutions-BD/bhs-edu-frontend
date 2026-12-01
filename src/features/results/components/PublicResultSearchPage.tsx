@@ -4,8 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from '@/src/lib/navigation';
 import { Search, Printer, ShieldAlert, Info, RotateCcw, Award } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/features/bootstrap';
-import { useSearchPublicResultMutation } from '../api/public-results.api';
+import { useLiveSchoolProfile } from '@/src/features/institution/hooks/useSchoolProfile';
+import {
+  useGetPublicResultsCatalogQuery,
+  useSearchPublicResultMutation,
+} from '../api/public-results.api';
 import { formatNumber } from '@/src/lib/formatters';
 import { Button, Card, FormField, Input, Select } from '@/src/components/ui/primitives';
 import { LoadingSkeleton, PageHeader } from '@/src/components/shared/Feedback';
@@ -15,42 +18,46 @@ import { triggerPrint } from '@/src/lib/utils/cn';
 import { ResultPublicationStatus } from '@/src/types/enums';
 
 export function PublicResultSearchPage() {
-  const { id: directResultId } = useParams();
   const [params] = useSearchParams();
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const schoolProfile = useLiveSchoolProfile();
+  const { data: catalog, isLoading } = useGetPublicResultsCatalogQuery();
   const [searchResult, { data: resData, isLoading: searching, reset: resetMutation }] =
     useSearchPublicResultMutation();
-  const [examId, setExamId] = useState(params.get('examId') ?? 'exam-hy-10');
-  const [classId, setClassId] = useState(params.get('classId') ?? 'cls-10');
-  const [roll, setRoll] = useState('1');
+  const [examId, setExamId] = useState(params.get('examId') ?? '');
+  const [classId, setClassId] = useState(params.get('classId') ?? '');
+  const [roll, setRoll] = useState('');
   const [studentIdOrReg, setStudentIdOrReg] = useState('');
 
-  if (isLoading || !db) return <div className="max-w-[1440px] mx-auto p-6"><LoadingSkeleton /></div>;
+  if (isLoading || !catalog) {
+    return (
+      <div className="max-w-[1440px] mx-auto p-6">
+        <LoadingSkeleton />
+      </div>
+    );
+  }
 
-  const visibleExams = db.exams.filter((e) => !e.isDeleted);
+  const visibleExams = catalog.exams;
   const publishedExams = visibleExams.filter(
     (e) => e.resultStatus === ResultPublicationStatus.PUBLISHED
   );
-
-  // Support direct link `/results/:id` for already published summaries
-  const directSummary = directResultId
-    ? db.resultSummaries.find((r) => r.id === directResultId)
-    : null;
-  const directExam = directSummary ? db.exams.find((e) => e.id === directSummary.examId) : null;
+  const activeExamId = examId || publishedExams[0]?.id || visibleExams[0]?.id || '';
+  const selectedExamObj = visibleExams.find((x) => x.id === activeExamId);
+  const activeClassId = classId || selectedExamObj?.classId || catalog.classes[0]?.id || '';
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!activeExamId || !activeClassId) return;
     await searchResult({
-      examId,
-      classId,
+      examId: activeExamId,
+      classId: activeClassId,
       roll: roll.trim() || undefined,
       studentIdOrReg: studentIdOrReg.trim() || undefined,
     });
   };
 
   const handleReset = () => {
-    setExamId('exam-hy-10');
-    setClassId('cls-10');
+    setExamId('');
+    setClassId('');
     setRoll('');
     setStudentIdOrReg('');
     resetMutation();
@@ -77,10 +84,10 @@ export function PublicResultSearchPage() {
         <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <FormField label={'পরীক্ষা নির্বাচন করুন'} required>
             <Select
-              value={examId}
+              value={activeExamId}
               onChange={(e) => {
                 setExamId(e.target.value);
-                const ex = db.exams.find((x) => x.id === e.target.value);
+                const ex = visibleExams.find((x) => x.id === e.target.value);
                 if (ex) setClassId(ex.classId);
               }}
             >
@@ -93,10 +100,10 @@ export function PublicResultSearchPage() {
           </FormField>
 
           <FormField label={'শ্রেণি'} required>
-            <Select value={classId} onChange={(e) => setClassId(e.target.value)}>
-              {db.classes.map((c) => (
+            <Select value={activeClassId} onChange={(e) => setClassId(e.target.value)}>
+              {catalog.classes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.nameBn}
+                  {c.nameBn || c.name}
                 </option>
               ))}
             </Select>
@@ -194,7 +201,7 @@ export function PublicResultSearchPage() {
           </Card>
 
           <PrintableMarksheet
-            school={db.schoolProfile}
+            school={schoolProfile}
             examName={resData.exam?.name ?? ''}
             student={resData.student}
             summary={resData.summary}
@@ -202,56 +209,6 @@ export function PublicResultSearchPage() {
           />
         </div>
       )}
-
-      {/* Direct `/results/:id` Published Result */}
-      {!resData && directSummary && directExam?.resultStatus === 'PUBLISHED' && (() => {
-        const enr = db.enrollments.find((e) => e.id === directSummary.studentEnrollmentId);
-        const stu = enr ? db.students.find((s) => s.id === enr.studentId) : null;
-        const cls = enr ? db.classes.find((c) => c.id === enr.classId) : null;
-        const sec = enr ? db.sections.find((s) => s.id === enr.sectionId) : null;
-        if (!enr || !stu || !cls || !sec) return null;
-        const subs = db.studentSubjectResults
-          .filter((r) => r.examId === directExam.id && r.studentEnrollmentId === enr.id)
-          .map((r) => {
-            const es = db.examSubjects.find((x) => x.id === r.examSubjectId)!;
-            const sub = db.subjects.find((x) => x.id === es.subjectId)!;
-            const mk = db.marks.find((m) => m.examSubjectId === es.id && m.studentEnrollmentId === enr.id);
-            return {
-              subjectCode: sub.officialCode ?? '',
-              subjectName: sub.name,
-              subjectNameBn: sub.nameBn ?? sub.name,
-              fullMarks: es.fullMarks,
-              writtenMarks: mk?.writtenMarks ?? 0,
-              mcqMarks: mk?.mcqMarks ?? 0,
-              practicalMarks: mk?.practicalMarks ?? 0,
-              totalMarks: r.totalMarks,
-              letterGrade: r.letterGrade,
-              gradePoint: r.gradePoint,
-              isPassed: r.isPassed,
-              isOptional: r.isOptional,
-              bonusGradePoint: r.bonusGradePoint ?? 0,
-              isAbsent: r.isAbsent,
-            };
-          });
-        return (
-          <PrintableMarksheet
-            school={db.schoolProfile}
-            examName={directExam.name}
-            student={{
-              studentId: stu.studentId,
-              nameEn: stu.nameEn,
-              nameBn: stu.nameBn,
-              roll: enr.roll,
-              className: cls.name,
-              classNameBn: cls.nameBn ?? cls.name,
-              sectionName: sec.name,
-              academicYear: '2026',
-            }}
-            summary={directSummary}
-            subjects={subs}
-          />
-        );
-      })()}
     </div>
   );
 }

@@ -108,6 +108,14 @@ export const PUBLIC_NAV: NavGroup[] = [
         to: '/about/teachers',
         icon: GraduationCap,
       },
+      {
+        labelBn: 'জনবল, কর্মকর্তা ও প্রাক্তন শিক্ষক',
+        labelEn: 'Manpower & Ex-Teachers',
+        descBn: 'সহকারী প্রধান শিক্ষক, কর্মকর্তা, কর্মচারী ও কাঠামো',
+        descEn: 'Assistant head, officers, staff structure & alumni faculty',
+        to: '/about/manpower',
+        icon: Users,
+      },
     ],
   },
   {
@@ -141,6 +149,14 @@ export const PUBLIC_NAV: NavGroup[] = [
         descEn: 'NCTB approved subjects list',
         to: '/academics/subjects',
         icon: BookMarked,
+      },
+      {
+        labelBn: 'আচরণ বিধি ও পোষাকরীতি',
+        labelEn: 'Rules & Dress Code',
+        descBn: 'শিক্ষার্থীর আচরণ বিধি, অভিভাবক নির্দেশিকা ও ইউনিফর্ম',
+        descEn: 'Student rules, parent guidelines & dress code',
+        to: '/academics/guidelines',
+        icon: FileText,
       },
       {
         labelBn: 'সিলেবাস ও বিধিমালা',
@@ -299,12 +315,28 @@ export const PUBLIC_NAV: NavGroup[] = [
         icon: Sparkles,
       },
       {
+        labelBn: 'সহ-পাঠ্যক্রমিক (স্কাউট ও ক্লাব)',
+        labelEn: 'Co-Curricular',
+        descBn: 'স্কাউট, গার্ল গাইড, ক্লাব ও সেবা সংঘ',
+        descEn: 'Scouts, clubs & student service wing',
+        to: '/co-curricular',
+        icon: Sparkles,
+      },
+      {
         labelBn: 'ছবি গ্যালারি',
         labelEn: 'Photo Gallery',
         descBn: 'ক্যাম্পাস ও অনুষ্ঠানের আলোকচিত্র',
         descEn: 'Campus & event photo archive',
         to: '/gallery',
         icon: ImageIcon,
+      },
+      {
+        labelBn: 'ভিডিও গ্যালারি',
+        labelEn: 'Video Gallery',
+        descBn: 'অনুষ্ঠান ও স্মার্ট ক্লাসের ভিডিও সংগ্রহ',
+        descEn: 'Event & smart classroom videos',
+        to: '/gallery/videos',
+        icon: MonitorPlay,
       },
       {
         labelBn: 'প্রকাশনা',

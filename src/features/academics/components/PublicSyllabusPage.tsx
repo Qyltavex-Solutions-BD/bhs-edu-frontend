@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -26,7 +26,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { useGetBootstrapQuery } from '@/src/store/api';
+import { useGetPublicWebsiteAcademicsQuery } from '@/src/store/api';
 import { formatDateLong, formatNumber, formatTime12h } from '@/src/lib/formatters';
 import {
   EmptyState,
@@ -49,9 +49,9 @@ import {
 import type { SyllabusExamTerm, SyllabusFile } from '@/src/types/entities';
 import { SYLLABUS_TERM_LABELS } from '../model/syllabus';
 
-/* ────────────────────────────────────────────────────────────────────────── *
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ *
  * Helpers & Authentic Institutional Document Content
- * ────────────────────────────────────────────────────────────────────────── */
+ * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function getWeekdayLabel(dateStr: string, locale: 'bn' | 'en'): string {
   const d = new Date(dateStr);
@@ -87,26 +87,26 @@ interface StructuredDocSection {
 const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection[]> = {
   [AcademicDocumentType.CURRICULUM]: [
     {
-      headingBn: '১. শ্রেণিভিত্তিক শিক্ষাক্রম কাঠামো (৬ষ্ঠ–১০ম)',
-      headingEn: '1. Class-wise Curriculum Framework (Classes 6–10)',
+      headingBn: 'à§§. à¦¶à§à¦°à§‡à¦£à¦¿à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾à¦•à§à¦°à¦® à¦•à¦¾à¦ à¦¾à¦®à§‹ (à§¬à¦·à§à¦ â€“à§§à§¦à¦®)',
+      headingEn: '1. Class-wise Curriculum Framework (Classes 6â€“10)',
       pointsBn: [
-        'ষষ্ঠ থেকে অষ্টম শ্রেণি: বাংলা, ইংরেজি, গণিত, সাধারণ বিজ্ঞান, বাংলাদেশ ও বিশ্বপরিচয়, তথ্য ও যোগাযোগ প্রযুক্তি, ধর্ম ও নৈতিক শিক্ষা এবং কৃষি শিক্ষা (ঐচ্ছিক)।',
-        'নবম ও দশম শ্রেণি (এসএসসি): সাধারণ আবশ্যিক বিষয়ের পাশাপাশি বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা বিভাগে বিভক্ত হয়ে বোর্ড নির্ধারিত পাঠ্যসূচি অনুসরণ।',
-        'সকল শ্রেণিতে এনসিটিবি অনুমোদিত সরকারি পাঠ্যবই ও সৃজনশীল প্রশ্নপদ্ধতি অনুযায়ী পাঠদান পরিচালনা।',
+        'à¦·à¦·à§à¦  à¦¥à§‡à¦•à§‡ à¦…à¦·à§à¦Ÿà¦® à¦¶à§à¦°à§‡à¦£à¦¿: à¦¬à¦¾à¦‚à¦²à¦¾, à¦‡à¦‚à¦°à§‡à¦œà¦¿, à¦—à¦£à¦¿à¦¤, à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨, à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦“ à¦¬à¦¿à¦¶à§à¦¬à¦ªà¦°à¦¿à¦šà¦¯à¦¼, à¦¤à¦¥à§à¦¯ à¦“ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿, à¦§à¦°à§à¦® à¦“ à¦¨à§ˆà¦¤à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾ à¦à¦¬à¦‚ à¦•à§ƒà¦·à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾ (à¦à¦šà§à¦›à¦¿à¦•)à¥¤',
+        'à¦¨à¦¬à¦® à¦“ à¦¦à¦¶à¦® à¦¶à§à¦°à§‡à¦£à¦¿ (à¦à¦¸à¦à¦¸à¦¸à¦¿): à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦†à¦¬à¦¶à§à¦¯à¦¿à¦• à¦¬à¦¿à¦·à¦¯à¦¼à§‡à¦° à¦ªà¦¾à¦¶à¦¾à¦ªà¦¾à¦¶à¦¿ à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨, à¦®à¦¾à¦¨à¦¬à¦¿à¦• à¦“ à¦¬à§à¦¯à¦¬à¦¸à¦¾à¦¯à¦¼ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¿à¦­à¦¾à¦—à§‡ à¦¬à¦¿à¦­à¦•à§à¦¤ à¦¹à¦¯à¦¼à§‡ à¦¬à§‹à¦°à§à¦¡ à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦¿à¦¤ à¦ªà¦¾à¦ à§à¦¯à¦¸à§‚à¦šà¦¿ à¦…à¦¨à§à¦¸à¦°à¦£à¥¤',
+        'à¦¸à¦•à¦² à¦¶à§à¦°à§‡à¦£à¦¿à¦¤à§‡ à¦à¦¨à¦¸à¦¿à¦Ÿà¦¿à¦¬à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦ªà¦¾à¦ à§à¦¯à¦¬à¦‡ à¦“ à¦¸à§ƒà¦œà¦¨à¦¶à§€à¦² à¦ªà§à¦°à¦¶à§à¦¨à¦ªà¦¦à§à¦§à¦¤à¦¿ à¦…à¦¨à§à¦¯à¦¾à¦¯à¦¼à§€ à¦ªà¦¾à¦ à¦¦à¦¾à¦¨ à¦ªà¦°à¦¿à¦šà¦¾à¦²à¦¨à¦¾à¥¤',
       ],
       pointsEn: [
-        'Classes 6–8: Bangla, English, Mathematics, General Science, Bangladesh & Global Studies, ICT, Religion & Moral Education, and Agriculture Studies.',
-        'Classes 9–10 (SSC): Common compulsory subjects alongside three specialized streams — Science, Humanities, and Business Studies.',
+        'Classes 6â€“8: Bangla, English, Mathematics, General Science, Bangladesh & Global Studies, ICT, Religion & Moral Education, and Agriculture Studies.',
+        'Classes 9â€“10 (SSC): Common compulsory subjects alongside three specialized streams â€” Science, Humanities, and Business Studies.',
         'All classes strictly follow NCTB-approved textbooks and secondary board assessment guidelines.',
       ],
     },
     {
-      headingBn: '২. বার্ষিক মূল্যায়ন ও মানবণ্টন নীতিমালা',
+      headingBn: 'à§¨. à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦®à§‚à¦²à§à¦¯à¦¾à¦¯à¦¼à¦¨ à¦“ à¦®à¦¾à¦¨à¦¬à¦£à§à¦Ÿà¦¨ à¦¨à§€à¦¤à¦¿à¦®à¦¾à¦²à¦¾',
       headingEn: '2. Annual Assessment & Marks Distribution',
       pointsBn: [
-        'শিক্ষাবর্ষে দুটি প্রধান পরীক্ষা (অর্ধবার্ষিক ও বার্ষিক) এবং দশম শ্রেণির জন্য নির্বাচনি ও মডেল টেস্ট অনুষ্ঠিত হয়।',
-        'তত্ত্বীয় (সৃজনশীল ও বহুনির্বাচনি) এবং বিজ্ঞান/আইসিটি বিষয়ের ব্যবহারিক অংশে পৃথকভাবে ন্যূনতম ৩৩% নম্বর অর্জন আবশ্যক।',
-        'সমন্বিত চূড়ান্ত ফলাফলে অর্ধবার্ষিক পরীক্ষার ৩০% এবং বার্ষিক পরীক্ষার ৭০% গুরুত্ব বিবেচনা করা হয়।',
+        'à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡ à¦¦à§à¦Ÿà¦¿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦ªà¦°à§€à¦•à§à¦·à¦¾ (à¦…à¦°à§à¦§à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦“ à¦¬à¦¾à¦°à§à¦·à¦¿à¦•) à¦à¦¬à¦‚ à¦¦à¦¶à¦® à¦¶à§à¦°à§‡à¦£à¦¿à¦° à¦œà¦¨à§à¦¯ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨à¦¿ à¦“ à¦®à¦¡à§‡à¦² à¦Ÿà§‡à¦¸à§à¦Ÿ à¦…à¦¨à§à¦·à§à¦ à¦¿à¦¤ à¦¹à¦¯à¦¼à¥¤',
+        'à¦¤à¦¤à§à¦¤à§à¦¬à§€à¦¯à¦¼ (à¦¸à§ƒà¦œà¦¨à¦¶à§€à¦² à¦“ à¦¬à¦¹à§à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨à¦¿) à¦à¦¬à¦‚ à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨/à¦†à¦‡à¦¸à¦¿à¦Ÿà¦¿ à¦¬à¦¿à¦·à¦¯à¦¼à§‡à¦° à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦°à¦¿à¦• à¦…à¦‚à¦¶à§‡ à¦ªà§ƒà¦¥à¦•à¦­à¦¾à¦¬à§‡ à¦¨à§à¦¯à§‚à¦¨à¦¤à¦® à§©à§©% à¦¨à¦®à§à¦¬à¦° à¦…à¦°à§à¦œà¦¨ à¦†à¦¬à¦¶à§à¦¯à¦•à¥¤',
+        'à¦¸à¦®à¦¨à§à¦¬à¦¿à¦¤ à¦šà§‚à¦¡à¦¼à¦¾à¦¨à§à¦¤ à¦«à¦²à¦¾à¦«à¦²à§‡ à¦…à¦°à§à¦§à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à§©à§¦% à¦à¦¬à¦‚ à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à§­à§¦% à¦—à§à¦°à§à¦¤à§à¦¬ à¦¬à¦¿à¦¬à§‡à¦šà¦¨à¦¾ à¦•à¦°à¦¾ à¦¹à¦¯à¦¼à¥¤',
       ],
       pointsEn: [
         'Two major assessments (Half-Yearly and Annual) are conducted each academic year, plus Selection & Model Tests for SSC candidates.',
@@ -117,12 +117,12 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
   ],
   [AcademicDocumentType.STUDENT_RULES]: [
     {
-      headingBn: '১. উপস্থিতি ও সময়ানুবর্তিতা',
+      headingBn: 'à§§. à¦‰à¦ªà¦¸à§à¦¥à¦¿à¦¤à¦¿ à¦“ à¦¸à¦®à¦¯à¦¼à¦¾à¦¨à§à¦¬à¦°à§à¦¤à¦¿à¦¤à¦¾',
       headingEn: '1. Attendance & Punctuality',
       pointsBn: [
-        'সকাল ৯:৪৫ ঘটিকার মধ্যে বিদ্যালয়ে উপস্থিত হয়ে প্রাত্যহিক সমাবেশে অংশগ্রহণ বাধ্যতামূলক।',
-        'বার্ষিক পরীক্ষায় অংশগ্রহণের জন্য শিক্ষাবর্ষে ন্যূনতম ৮০% শ্রেণি উপস্থিতি নিশ্চিত করতে হবে।',
-        'অসুস্থতা বা জরুরি কারণে অনুপস্থিত থাকলে অভিভাবকের স্বাক্ষরিত ছুটির আবেদনপত্র শ্রেণিশিক্ষকের নিকট জমা দিতে হবে।',
+        'à¦¸à¦•à¦¾à¦² à§¯:à§ªà§« à¦˜à¦Ÿà¦¿à¦•à¦¾à¦° à¦®à¦§à§à¦¯à§‡ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼à§‡ à¦‰à¦ªà¦¸à§à¦¥à¦¿à¦¤ à¦¹à¦¯à¦¼à§‡ à¦ªà§à¦°à¦¾à¦¤à§à¦¯à¦¹à¦¿à¦• à¦¸à¦®à¦¾à¦¬à§‡à¦¶à§‡ à¦…à¦‚à¦¶à¦—à§à¦°à¦¹à¦£ à¦¬à¦¾à¦§à§à¦¯à¦¤à¦¾à¦®à§‚à¦²à¦•à¥¤',
+        'à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦¯à¦¼ à¦…à¦‚à¦¶à¦—à§à¦°à¦¹à¦£à§‡à¦° à¦œà¦¨à§à¦¯ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡ à¦¨à§à¦¯à§‚à¦¨à¦¤à¦® à§®à§¦% à¦¶à§à¦°à§‡à¦£à¦¿ à¦‰à¦ªà¦¸à§à¦¥à¦¿à¦¤à¦¿ à¦¨à¦¿à¦¶à§à¦šà¦¿à¦¤ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
+        'à¦…à¦¸à§à¦¸à§à¦¥à¦¤à¦¾ à¦¬à¦¾ à¦œà¦°à§à¦°à¦¿ à¦•à¦¾à¦°à¦£à§‡ à¦…à¦¨à§à¦ªà¦¸à§à¦¥à¦¿à¦¤ à¦¥à¦¾à¦•à¦²à§‡ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à§‡à¦° à¦¸à§à¦¬à¦¾à¦•à§à¦·à¦°à¦¿à¦¤ à¦›à§à¦Ÿà¦¿à¦° à¦†à¦¬à§‡à¦¦à¦¨à¦ªà¦¤à§à¦° à¦¶à§à¦°à§‡à¦£à¦¿à¦¶à¦¿à¦•à§à¦·à¦•à§‡à¦° à¦¨à¦¿à¦•à¦Ÿ à¦œà¦®à¦¾ à¦¦à¦¿à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
       ],
       pointsEn: [
         'Students must arrive by 9:45 AM and participate in the daily morning assembly.',
@@ -131,12 +131,12 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
       ],
     },
     {
-      headingBn: '২. শ্রেণিকক্ষ, ল্যাব ও পরীক্ষার শৃঙ্খলা',
+      headingBn: 'à§¨. à¦¶à§à¦°à§‡à¦£à¦¿à¦•à¦•à§à¦·, à¦²à§à¦¯à¦¾à¦¬ à¦“ à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦¶à§ƒà¦™à§à¦–à¦²à¦¾',
       headingEn: '2. Classroom, Laboratory & Examination Discipline',
       pointsBn: [
-        'বিদ্যালয় প্রাঙ্গণে মোবাইল ফোন বা অননুমোদিত ইলেকট্রনিক ডিভাইস বহন সম্পূর্ণ নিষিদ্ধ।',
-        'বিজ্ঞান গবেষণাগার, কম্পিউটার ল্যাব ও গ্রন্থাগারের আসবাবপত্র ও যন্ত্রপাতি যত্নসহকারে ব্যবহার করতে হবে।',
-        'পরীক্ষা হলে অসদুপায় অবলম্বন করলে সংশ্লিষ্ট বিষয়ের পরীক্ষা বাতিলসহ প্রাতিষ্ঠানিক শাস্তিমূলক ব্যবস্থা গ্রহণ করা হবে।',
+        'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦ªà§à¦°à¦¾à¦™à§à¦—à¦£à§‡ à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦«à§‹à¦¨ à¦¬à¦¾ à¦…à¦¨à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤ à¦‡à¦²à§‡à¦•à¦Ÿà§à¦°à¦¨à¦¿à¦• à¦¡à¦¿à¦­à¦¾à¦‡à¦¸ à¦¬à¦¹à¦¨ à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦¨à¦¿à¦·à¦¿à¦¦à§à¦§à¥¤',
+        'à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨ à¦—à¦¬à§‡à¦·à¦£à¦¾à¦—à¦¾à¦°, à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦²à§à¦¯à¦¾à¦¬ à¦“ à¦—à§à¦°à¦¨à§à¦¥à¦¾à¦—à¦¾à¦°à§‡à¦° à¦†à¦¸à¦¬à¦¾à¦¬à¦ªà¦¤à§à¦° à¦“ à¦¯à¦¨à§à¦¤à§à¦°à¦ªà¦¾à¦¤à¦¿ à¦¯à¦¤à§à¦¨à¦¸à¦¹à¦•à¦¾à¦°à§‡ à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦° à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
+        'à¦ªà¦°à§€à¦•à§à¦·à¦¾ à¦¹à¦²à§‡ à¦…à¦¸à¦¦à§à¦ªà¦¾à¦¯à¦¼ à¦…à¦¬à¦²à¦®à§à¦¬à¦¨ à¦•à¦°à¦²à§‡ à¦¸à¦‚à¦¶à§à¦²à¦¿à¦·à§à¦Ÿ à¦¬à¦¿à¦·à¦¯à¦¼à§‡à¦° à¦ªà¦°à§€à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¿à¦²à¦¸à¦¹ à¦ªà§à¦°à¦¾à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à¦¿à¦• à¦¶à¦¾à¦¸à§à¦¤à¦¿à¦®à§‚à¦²à¦• à¦¬à§à¦¯à¦¬à¦¸à§à¦¥à¦¾ à¦—à§à¦°à¦¹à¦£ à¦•à¦°à¦¾ à¦¹à¦¬à§‡à¥¤',
       ],
       pointsEn: [
         'Mobile phones and unauthorized electronic gadgets are strictly prohibited on campus.',
@@ -147,12 +147,12 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
   ],
   [AcademicDocumentType.PARENT_GUIDELINES]: [
     {
-      headingBn: '১. ডিজিটাল হাজিরা ও এসএমএস পর্যবেক্ষণ',
+      headingBn: 'à§§. à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¹à¦¾à¦œà¦¿à¦°à¦¾ à¦“ à¦à¦¸à¦à¦®à¦à¦¸ à¦ªà¦°à§à¦¯à¦¬à§‡à¦•à§à¦·à¦£',
       headingEn: '1. Digital Attendance & SMS Alert Monitoring',
       pointsBn: [
-        'দশম শ্রেণির শিক্ষার্থীদের RFID কার্ড পাঞ্চ এবং সকল শ্রেণির অনুপস্থিতির তথ্য স্বয়ংক্রিয়ভাবে নিবন্ধিত অভিভাবক নম্বরে এসএমএস পাঠানো হয়।',
-        'মোবাইল নম্বর পরিবর্তিত হলে দ্রুত বিদ্যালয় অফিসে যোগাযোগ করে তথ্য হালনাগাদ করার অনুরোধ করা হচ্ছে।',
-        'অভিভাবক পোর্টালে লগইন করে সন্তানের মাসিক উপস্থিতি, পরীক্ষার মার্কশিট ও নোটিশ যেকোনো সময় দেখা যাবে।',
+        'à¦¦à¦¶à¦® à¦¶à§à¦°à§‡à¦£à¦¿à¦° à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° RFID à¦•à¦¾à¦°à§à¦¡ à¦ªà¦¾à¦žà§à¦š à¦à¦¬à¦‚ à¦¸à¦•à¦² à¦¶à§à¦°à§‡à¦£à¦¿à¦° à¦…à¦¨à§à¦ªà¦¸à§à¦¥à¦¿à¦¤à¦¿à¦° à¦¤à¦¥à§à¦¯ à¦¸à§à¦¬à¦¯à¦¼à¦‚à¦•à§à¦°à¦¿à¦¯à¦¼à¦­à¦¾à¦¬à§‡ à¦¨à¦¿à¦¬à¦¨à§à¦§à¦¿à¦¤ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦• à¦¨à¦®à§à¦¬à¦°à§‡ à¦à¦¸à¦à¦®à¦à¦¸ à¦ªà¦¾à¦ à¦¾à¦¨à§‹ à¦¹à¦¯à¦¼à¥¤',
+        'à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¨à¦®à§à¦¬à¦° à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¿à¦¤ à¦¹à¦²à§‡ à¦¦à§à¦°à§à¦¤ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦…à¦«à¦¿à¦¸à§‡ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦•à¦°à§‡ à¦¤à¦¥à§à¦¯ à¦¹à¦¾à¦²à¦¨à¦¾à¦—à¦¾à¦¦ à¦•à¦°à¦¾à¦° à¦…à¦¨à§à¦°à§‹à¦§ à¦•à¦°à¦¾ à¦¹à¦šà§à¦›à§‡à¥¤',
+        'à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦• à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦²à§‡ à¦²à¦—à¦‡à¦¨ à¦•à¦°à§‡ à¦¸à¦¨à§à¦¤à¦¾à¦¨à§‡à¦° à¦®à¦¾à¦¸à¦¿à¦• à¦‰à¦ªà¦¸à§à¦¥à¦¿à¦¤à¦¿, à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦®à¦¾à¦°à§à¦•à¦¶à¦¿à¦Ÿ à¦“ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦¸à¦®à¦¯à¦¼ à¦¦à§‡à¦–à¦¾ à¦¯à¦¾à¦¬à§‡à¥¤',
       ],
       pointsEn: [
         'Automated SMS notifications are sent to registered guardian numbers for Class 10 RFID entry/exit and all-class absences.',
@@ -161,11 +161,11 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
       ],
     },
     {
-      headingBn: '২. অভিভাবক-শিক্ষক সমন্বয়',
+      headingBn: 'à§¨. à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•-à¦¶à¦¿à¦•à§à¦·à¦• à¦¸à¦®à¦¨à§à¦¬à¦¯à¦¼',
       headingEn: '2. Parent-Teacher Collaboration',
       pointsBn: [
-        'অর্ধবার্ষিক ও বার্ষিক ফলাফল প্রকাশের পর নির্ধারিত অভিভাবক সমাবেশে উপস্থিত থাকা একান্ত কাম্য।',
-        'বাড়িতে নিয়মিত পাঠাভ্যাস নিশ্চিতকরণ ও টিফিন/বিশ্রামের সুষম রুটিন বজায় রাখতে শিক্ষকদের সাথে যোগাযোগ রাখুন।',
+        'à¦…à¦°à§à¦§à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦“ à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦«à¦²à¦¾à¦«à¦² à¦ªà§à¦°à¦•à¦¾à¦¶à§‡à¦° à¦ªà¦° à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦¿à¦¤ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦• à¦¸à¦®à¦¾à¦¬à§‡à¦¶à§‡ à¦‰à¦ªà¦¸à§à¦¥à¦¿à¦¤ à¦¥à¦¾à¦•à¦¾ à¦à¦•à¦¾à¦¨à§à¦¤ à¦•à¦¾à¦®à§à¦¯à¥¤',
+        'à¦¬à¦¾à¦¡à¦¼à¦¿à¦¤à§‡ à¦¨à¦¿à¦¯à¦¼à¦®à¦¿à¦¤ à¦ªà¦¾à¦ à¦¾à¦­à§à¦¯à¦¾à¦¸ à¦¨à¦¿à¦¶à§à¦šà¦¿à¦¤à¦•à¦°à¦£ à¦“ à¦Ÿà¦¿à¦«à¦¿à¦¨/à¦¬à¦¿à¦¶à§à¦°à¦¾à¦®à§‡à¦° à¦¸à§à¦·à¦® à¦°à§à¦Ÿà¦¿à¦¨ à¦¬à¦œà¦¾à¦¯à¦¼ à¦°à¦¾à¦–à¦¤à§‡ à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦¸à¦¾à¦¥à§‡ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦°à¦¾à¦–à§à¦¨à¥¤',
       ],
       pointsEn: [
         'Guardians are encouraged to attend parent-teacher meetings following Half-Yearly and Annual result publication.',
@@ -175,12 +175,12 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
   ],
   [AcademicDocumentType.DRESS_CODE]: [
     {
-      headingBn: '১. ছাত্রদের নির্ধারিত পোশাক',
+      headingBn: 'à§§. à¦›à¦¾à¦¤à§à¦°à¦¦à§‡à¦° à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦¿à¦¤ à¦ªà§‹à¦¶à¦¾à¦•',
       headingEn: '1. Uniform Specification for Boys',
       pointsBn: [
-        'সাদা রঙের হাফ/ফুল হাতা শার্ট (বাম পকেটে বিদ্যালয়ের মনোগ্রামযুক্ত ব্যাজ)।',
-        'নেভি ব্লু রঙের ফুল প্যান্ট এবং কালো বেল্ট।',
-        'কালো রঙের জুতা ও সাদা মোজা (শীতকালে নেভি ব্লু সোয়েটার/জ্যাকেট)।',
+        'à¦¸à¦¾à¦¦à¦¾ à¦°à¦™à§‡à¦° à¦¹à¦¾à¦«/à¦«à§à¦² à¦¹à¦¾à¦¤à¦¾ à¦¶à¦¾à¦°à§à¦Ÿ (à¦¬à¦¾à¦® à¦ªà¦•à§‡à¦Ÿà§‡ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼à§‡à¦° à¦®à¦¨à§‹à¦—à§à¦°à¦¾à¦®à¦¯à§à¦•à§à¦¤ à¦¬à§à¦¯à¦¾à¦œ)à¥¤',
+        'à¦¨à§‡à¦­à¦¿ à¦¬à§à¦²à§ à¦°à¦™à§‡à¦° à¦«à§à¦² à¦ªà§à¦¯à¦¾à¦¨à§à¦Ÿ à¦à¦¬à¦‚ à¦•à¦¾à¦²à§‹ à¦¬à§‡à¦²à§à¦Ÿà¥¤',
+        'à¦•à¦¾à¦²à§‹ à¦°à¦™à§‡à¦° à¦œà§à¦¤à¦¾ à¦“ à¦¸à¦¾à¦¦à¦¾ à¦®à§‹à¦œà¦¾ (à¦¶à§€à¦¤à¦•à¦¾à¦²à§‡ à¦¨à§‡à¦­à¦¿ à¦¬à§à¦²à§ à¦¸à§‹à¦¯à¦¼à§‡à¦Ÿà¦¾à¦°/à¦œà§à¦¯à¦¾à¦•à§‡à¦Ÿ)à¥¤',
       ],
       pointsEn: [
         'White half-sleeve or full-sleeve shirt with the official school monogram badge on the left pocket.',
@@ -189,12 +189,12 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
       ],
     },
     {
-      headingBn: '২. ছাত্রীদের নির্ধারিত পোশাক ও আইডি কার্ড',
+      headingBn: 'à§¨. à¦›à¦¾à¦¤à§à¦°à§€à¦¦à§‡à¦° à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦¿à¦¤ à¦ªà§‹à¦¶à¦¾à¦• à¦“ à¦†à¦‡à¦¡à¦¿ à¦•à¦¾à¦°à§à¦¡',
       headingEn: '2. Uniform Specification for Girls & ID Card',
       pointsBn: [
-        'নেভি ব্লু রঙের কামিজ, সাদা সালোয়ার এবং সাদা ওড়না/স্কার্ফ।',
-        'সাদা কেডস/কালো জুতা, সাদা মোজা এবং পরিচ্ছন্নভাবে বাঁধা চুল।',
-        'সকল ছাত্র-ছাত্রীর জন্য গলায় বিদ্যালয়ের নির্ধারিত আইডি কার্ড পরিধান বাধ্যতামূলক।',
+        'à¦¨à§‡à¦­à¦¿ à¦¬à§à¦²à§ à¦°à¦™à§‡à¦° à¦•à¦¾à¦®à¦¿à¦œ, à¦¸à¦¾à¦¦à¦¾ à¦¸à¦¾à¦²à§‹à¦¯à¦¼à¦¾à¦° à¦à¦¬à¦‚ à¦¸à¦¾à¦¦à¦¾ à¦“à¦¡à¦¼à¦¨à¦¾/à¦¸à§à¦•à¦¾à¦°à§à¦«à¥¤',
+        'à¦¸à¦¾à¦¦à¦¾ à¦•à§‡à¦¡à¦¸/à¦•à¦¾à¦²à§‹ à¦œà§à¦¤à¦¾, à¦¸à¦¾à¦¦à¦¾ à¦®à§‹à¦œà¦¾ à¦à¦¬à¦‚ à¦ªà¦°à¦¿à¦šà§à¦›à¦¨à§à¦¨à¦­à¦¾à¦¬à§‡ à¦¬à¦¾à¦à¦§à¦¾ à¦šà§à¦²à¥¤',
+        'à¦¸à¦•à¦² à¦›à¦¾à¦¤à§à¦°-à¦›à¦¾à¦¤à§à¦°à§€à¦° à¦œà¦¨à§à¦¯ à¦—à¦²à¦¾à¦¯à¦¼ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼à§‡à¦° à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦¿à¦¤ à¦†à¦‡à¦¡à¦¿ à¦•à¦¾à¦°à§à¦¡ à¦ªà¦°à¦¿à¦§à¦¾à¦¨ à¦¬à¦¾à¦§à§à¦¯à¦¤à¦¾à¦®à§‚à¦²à¦•à¥¤',
       ],
       pointsEn: [
         'Navy blue kameez with white salwar and white orna/scarf.',
@@ -205,12 +205,12 @@ const STRUCTURED_DOC_SECTIONS: Record<AcademicDocumentType, StructuredDocSection
   ],
 };
 
-/* ────────────────────────────────────────────────────────────────────────── *
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ *
  * 1. Academics Overview Page (`/academics`)
- * ────────────────────────────────────────────────────────────────────────── */
+ * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 export function PublicSyllabusPage() {
-  const { data: db, isLoading } = useGetBootstrapQuery();
+  const { data: db, isLoading } = useGetPublicWebsiteAcademicsQuery();
   const [searchParams] = useSearchParams();
 
   const initialTab = searchParams.get('tab') === 'guidelines' ? 'guidelines' : 'syllabus';
@@ -281,8 +281,8 @@ export function PublicSyllabusPage() {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div className="no-print space-y-5">
         <PageHeader
-          title={'সিলেবাস ও বিদ্যালয় নীতিমালা'}
-          description={'২০২৬ শিক্ষাবর্ষের শ্রেণি ও পরীক্ষাভিত্তিক অধ্যায়-তালিকা, অফিসিয়াল সিলেবাস পিডিএফ ডাউনলোড এবং বিদ্যালয়ের আচরণবিধি ও ড্রেস কোড।'}
+          title={'à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦“ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦¨à§€à¦¤à¦¿à¦®à¦¾à¦²à¦¾'}
+          description={'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡à¦° à¦¶à§à¦°à§‡à¦£à¦¿ à¦“ à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦…à¦§à§à¦¯à¦¾à¦¯à¦¼-à¦¤à¦¾à¦²à¦¿à¦•à¦¾, à¦…à¦«à¦¿à¦¸à¦¿à¦¯à¦¼à¦¾à¦² à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦ªà¦¿à¦¡à¦¿à¦à¦« à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦à¦¬à¦‚ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼à§‡à¦° à¦†à¦šà¦°à¦£à¦¬à¦¿à¦§à¦¿ à¦“ à¦¡à§à¦°à§‡à¦¸ à¦•à§‹à¦¡à¥¤'}
         />
 
         {/* Top 2-Tab Navigation */}
@@ -296,7 +296,7 @@ export function PublicSyllabusPage() {
                 : 'bg-surface text-foreground border-border hover:border-primary/40'
             }`}
           >
-            {'শ্রেণি ও পরীক্ষাভিত্তিক সিলেবাস (২০২৬)'}
+            {'à¦¶à§à¦°à§‡à¦£à¦¿ à¦“ à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ (à§¨à§¦à§¨à§¬)'}
           </button>
           <button
             type="button"
@@ -307,7 +307,7 @@ export function PublicSyllabusPage() {
                 : 'bg-surface text-foreground border-border hover:border-primary/40'
             }`}
           >
-            {'বিদ্যালয় নীতিমালা ও ড্রেস কোড'}
+            {'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦¨à§€à¦¤à¦¿à¦®à¦¾à¦²à¦¾ à¦“ à¦¡à§à¦°à§‡à¦¸ à¦•à§‹à¦¡'}
           </button>
         </div>
       </div>
@@ -319,7 +319,7 @@ export function PublicSyllabusPage() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-3">
                 <label className="block text-sm font-medium text-foreground mb-1.5">
-                  {'শ্রেণি নির্বাচন করুন'}
+                  {'à¦¶à§à¦°à§‡à¦£à¦¿ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦•à¦°à§à¦¨'}
                 </label>
                 <Select
                   value={activeClass?.id ?? 'cls-10'}
@@ -336,10 +336,10 @@ export function PublicSyllabusPage() {
               {supportsGroups && (
                 <div className="md:col-span-3">
                   <label className="block text-sm font-medium text-foreground mb-1.5">
-                    {'বিভাগ (৯ম–১০ম)'}
+                    {'à¦¬à¦¿à¦­à¦¾à¦— (à§¯à¦®â€“à§§à§¦à¦®)'}
                   </label>
                   <Select value={effectiveGroup} onChange={(e) => setGroupFilter(e.target.value)}>
-                    <option value="ALL">{'সকল বিভাগ'}</option>
+                    <option value="ALL">{'à¦¸à¦•à¦² à¦¬à¦¿à¦­à¦¾à¦—'}</option>
                     {db.academicGroups.map((g) => (
                       <option key={g.id} value={g.id}>
                         {g.nameBn ?? g.name}
@@ -351,7 +351,7 @@ export function PublicSyllabusPage() {
 
               <div className={supportsGroups ? 'md:col-span-6' : 'md:col-span-9'}>
                 <label className="block text-sm font-medium text-foreground mb-1.5">
-                  {'পরীক্ষার পর্ব'}
+                  {'à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦ªà¦°à§à¦¬'}
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   {availableTerms.map((term) => {
@@ -397,18 +397,18 @@ export function PublicSyllabusPage() {
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground tabular-nums">
                           <span className="font-semibold text-primary">
                             {file.fileType === 'PDF'
-                              ? 'অফিসিয়াল সিলেবাস PDF'
-                              : 'সিলেবাস সংযুক্তি (ছবি)'}
+                              ? 'à¦…à¦«à¦¿à¦¸à¦¿à¦¯à¦¼à¦¾à¦² à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ PDF'
+                              : 'à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à¦‚à¦¯à§à¦•à§à¦¤à¦¿ (à¦›à¦¬à¦¿)'}
                           </span>
-                          <span aria-hidden="true">·</span>
+                          <span aria-hidden="true">Â·</span>
                           <span>{file.fileSize}</span>
-                          <span aria-hidden="true">·</span>
+                          <span aria-hidden="true">Â·</span>
                           <span>
-                            {'প্রকাশ:'} {formatDateLong(file.publishedAt, 'bn')}
+                            {'à¦ªà§à¦°à¦•à¦¾à¦¶:'} {formatDateLong(file.publishedAt, 'bn')}
                           </span>
                           {fileGroup && (
                             <>
-                              <span aria-hidden="true">·</span>
+                              <span aria-hidden="true">Â·</span>
                               <span>{fileGroup.nameBn}</span>
                             </>
                           )}
@@ -432,12 +432,12 @@ export function PublicSyllabusPage() {
                             className="whitespace-nowrap"
                           >
                             <Eye className="w-4 h-4" />
-                            {'প্রিভিউ দেখুন'}
+                            {'à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦¦à§‡à¦–à§à¦¨'}
                           </Button>
                           <a href={file.fileUrl} download={file.fileName}>
                             <Button variant="primary" size="sm" className="whitespace-nowrap">
                               <Download className="w-4 h-4" />
-                              {'ফাইল ডাউনলোড'}
+                              {'à¦«à¦¾à¦‡à¦² à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡'}
                             </Button>
                           </a>
                         </>
@@ -449,7 +449,7 @@ export function PublicSyllabusPage() {
                           className="whitespace-nowrap"
                         >
                           <Printer className="w-4 h-4" />
-                          {'পিডিএফ ডাউনলোড / প্রিন্ট'}
+                          {'à¦ªà¦¿à¦¡à¦¿à¦à¦« à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ / à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ'}
                         </Button>
                       )}
                     </div>
@@ -470,13 +470,13 @@ export function PublicSyllabusPage() {
                     {db.schoolProfile.name}
                   </p>
                   <p className="text-sm text-muted-foreground tabular-nums">
-                    {`স্থাপিত: ${formatNumber(db.schoolProfile.establishedYear, 'bn')} · EIIN: ${db.schoolProfile.eiin} · ${db.schoolProfile.address}`}
+                    {`à¦¸à§à¦¥à¦¾à¦ªà¦¿à¦¤: ${formatNumber(db.schoolProfile.establishedYear, 'bn')} Â· EIIN: ${db.schoolProfile.eiin} Â· ${db.schoolProfile.address}`}
                   </p>
                 </div>
               </div>
               <Button variant="outline" size="sm" onClick={triggerPrint} className="no-print whitespace-nowrap">
                 <Printer className="w-4 h-4" />
-                {'প্রিন্ট / পিডিএফ'}
+                {'à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ / à¦ªà¦¿à¦¡à¦¿à¦à¦«'}
               </Button>
             </div>
 
@@ -484,19 +484,19 @@ export function PublicSyllabusPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="space-y-1">
                 <h2 className="text-xl sm:text-2xl font-bold text-foreground leading-snug">
-                  {`${activeClass?.nameBn ?? activeClass?.name} — ${SYLLABUS_TERM_LABELS[effectiveTerm].bn} সিলেবাস ২০২৬`}
+                  {`${activeClass?.nameBn ?? activeClass?.name} â€” ${SYLLABUS_TERM_LABELS[effectiveTerm].bn} à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à§¨à§¦à§¨à§¬`}
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground tabular-nums">
                   <span>
                     {activeGroupObj
-                      ? `বিভাগ: ${activeGroupObj.nameBn ?? activeGroupObj.name}`
+                      ? `à¦¬à¦¿à¦­à¦¾à¦—: ${activeGroupObj.nameBn ?? activeGroupObj.name}`
                       : supportsGroups
-                        ? 'সকল বিভাগ (আবশ্যিক ও বিভাগীয় বিষয়)'
-                        : 'সাধারণ মাধ্যমিক পাঠ্যক্রম (এনসিটিবি)'}
+                        ? 'à¦¸à¦•à¦² à¦¬à¦¿à¦­à¦¾à¦— (à¦†à¦¬à¦¶à§à¦¯à¦¿à¦• à¦“ à¦¬à¦¿à¦­à¦¾à¦—à§€à¦¯à¦¼ à¦¬à¦¿à¦·à¦¯à¦¼)'
+                        : 'à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦®à¦¾à¦§à§à¦¯à¦®à¦¿à¦• à¦ªà¦¾à¦ à§à¦¯à¦•à§à¦°à¦® (à¦à¦¨à¦¸à¦¿à¦Ÿà¦¿à¦¬à¦¿)'}
                   </span>
-                  <span aria-hidden="true">·</span>
+                  <span aria-hidden="true">Â·</span>
                   <span>
-                    {`মোট তালিকাভুক্ত বিষয়: ${formatNumber(matchingEntries.length, 'bn')}টি`}
+                    {`à¦®à§‹à¦Ÿ à¦¤à¦¾à¦²à¦¿à¦•à¦¾à¦­à§à¦•à§à¦¤ à¦¬à¦¿à¦·à¦¯à¦¼: ${formatNumber(matchingEntries.length, 'bn')}à¦Ÿà¦¿`}
                   </span>
                 </div>
               </div>
@@ -505,8 +505,8 @@ export function PublicSyllabusPage() {
             {/* Chapter-wise Syllabus Table */}
             {matchingEntries.length === 0 ? (
               <EmptyState
-                title={'এই শ্রেণি ও পরীক্ষার সিলেবাস এখনও যুক্ত করা হয়নি'}
-                description={'অ্যাডমিন প্যানেল থেকে অধ্যায়ভিত্তিক সিলেবাস অথবা অফিসিয়াল পিডিএফ আপলোড করা হলে এখানে প্রদর্শিত হবে।'}
+                title={'à¦à¦‡ à¦¶à§à¦°à§‡à¦£à¦¿ à¦“ à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦à¦–à¦¨à¦“ à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¾ à¦¹à¦¯à¦¼à¦¨à¦¿'}
+                description={'à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦ªà§à¦¯à¦¾à¦¨à§‡à¦² à¦¥à§‡à¦•à§‡ à¦…à¦§à§à¦¯à¦¾à¦¯à¦¼à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦…à¦¥à¦¬à¦¾ à¦…à¦«à¦¿à¦¸à¦¿à¦¯à¦¼à¦¾à¦² à¦ªà¦¿à¦¡à¦¿à¦à¦« à¦†à¦ªà¦²à§‹à¦¡ à¦•à¦°à¦¾ à¦¹à¦²à§‡ à¦à¦–à¦¾à¦¨à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤'}
               />
             ) : (
               <div className="overflow-x-auto border border-border rounded-[var(--radius)]">
@@ -514,16 +514,16 @@ export function PublicSyllabusPage() {
                   <thead className="bg-surface-muted/70 text-muted-foreground border-b border-border">
                     <tr>
                       <th className="px-4 py-3 text-left font-semibold whitespace-nowrap">
-                        {'বোর্ড কোড'}
+                        {'à¦¬à§‹à¦°à§à¦¡ à¦•à§‹à¦¡'}
                       </th>
                       <th className="px-4 py-3 text-left font-semibold whitespace-nowrap">
-                        {'বিষয়ের নাম'}
+                        {'à¦¬à¦¿à¦·à¦¯à¦¼à§‡à¦° à¦¨à¦¾à¦®'}
                       </th>
                       <th className="px-4 py-3 text-left font-semibold">
-                        {'নির্ধারিত অধ্যায় ও পাঠ্যসীমা'}
+                        {'à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦¿à¦¤ à¦…à¦§à§à¦¯à¦¾à¦¯à¦¼ à¦“ à¦ªà¦¾à¦ à§à¦¯à¦¸à§€à¦®à¦¾'}
                       </th>
                       <th className="px-4 py-3 text-left font-semibold whitespace-nowrap">
-                        {'মানবণ্টন ও মূল্যায়ন'}
+                        {'à¦®à¦¾à¦¨à¦¬à¦£à§à¦Ÿà¦¨ à¦“ à¦®à§‚à¦²à§à¦¯à¦¾à¦¯à¦¼à¦¨'}
                       </th>
                     </tr>
                   </thead>
@@ -536,7 +536,7 @@ export function PublicSyllabusPage() {
                       return (
                         <tr key={entry.id} className="hover:bg-surface-muted/30 align-top">
                           <td className="px-4 py-3.5 font-mono text-sm font-semibold tabular-nums text-primary whitespace-nowrap">
-                            {sub?.officialCode ?? '—'}
+                            {sub?.officialCode ?? 'â€”'}
                           </td>
                           <td className="px-4 py-3.5 min-w-[180px]">
                             <p className="font-semibold text-foreground">
@@ -544,8 +544,8 @@ export function PublicSyllabusPage() {
                             </p>
                             <p className="text-sm text-muted-foreground mt-0.5">
                               {grp
-                                ? `${grp.nameBn ?? grp.name} বিভাগ`
-                                : 'আবশ্যিক বিষয়'}
+                                ? `${grp.nameBn ?? grp.name} à¦¬à¦¿à¦­à¦¾à¦—`
+                                : 'à¦†à¦¬à¦¶à§à¦¯à¦¿à¦• à¦¬à¦¿à¦·à¦¯à¦¼'}
                             </p>
                           </td>
                           <td className="px-4 py-3.5 text-sm text-foreground leading-relaxed min-w-[280px]">
@@ -565,14 +565,14 @@ export function PublicSyllabusPage() {
             {/* Footer Authorization Line */}
             <div className="pt-5 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-muted-foreground">
               <span>
-                {'অনুমোদনক্রমে: প্রধান শিক্ষক, ভোজেশ্বর উচ্চ বিদ্যালয় · এনসিটিবি অনুমোদিত পাঠ্যসূচি'}
+                {'à¦…à¦¨à§à¦®à§‹à¦¦à¦¨à¦•à§à¦°à¦®à§‡: à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•, à¦­à§‹à¦œà§‡à¦¶à§à¦¬à¦° à¦‰à¦šà§à¦š à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ Â· à¦à¦¨à¦¸à¦¿à¦Ÿà¦¿à¦¬à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤ à¦ªà¦¾à¦ à§à¦¯à¦¸à§‚à¦šà¦¿'}
               </span>
               <div className="flex flex-wrap items-center gap-4 no-print">
                 <Link href="/academics/subjects" className="font-semibold text-primary hover:underline whitespace-nowrap">
-                  {'বিষয় ও বোর্ড কোড'}
+                  {'à¦¬à¦¿à¦·à¦¯à¦¼ à¦“ à¦¬à§‹à¦°à§à¦¡ à¦•à§‹à¦¡'}
                 </Link>
                 <Link href="/academics/examination" className="font-semibold text-primary hover:underline whitespace-nowrap">
-                  {'পরীক্ষার রুটিন ও গ্রেডিং →'}
+                  {'à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦°à§à¦Ÿà¦¿à¦¨ à¦“ à¦—à§à¦°à§‡à¦¡à¦¿à¦‚ â†’'}
                 </Link>
               </div>
             </div>
@@ -621,12 +621,12 @@ export function PublicSyllabusPage() {
                         {db.schoolProfile.name}
                       </p>
                       <p className="text-sm text-muted-foreground tabular-nums">
-                        {`স্থাপিত: ${formatNumber(db.schoolProfile.establishedYear, 'bn')} · EIIN: ${db.schoolProfile.eiin} · ${db.schoolProfile.address}`}
+                        {`à¦¸à§à¦¥à¦¾à¦ªà¦¿à¦¤: ${formatNumber(db.schoolProfile.establishedYear, 'bn')} Â· EIIN: ${db.schoolProfile.eiin} Â· ${db.schoolProfile.address}`}
                       </p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" onClick={triggerPrint} className="no-print whitespace-nowrap">
-                    <Printer className="w-4 h-4" /> {'প্রিন্ট / পিডিএফ সংরক্ষণ'}
+                    <Printer className="w-4 h-4" /> {'à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ / à¦ªà¦¿à¦¡à¦¿à¦à¦« à¦¸à¦‚à¦°à¦•à§à¦·à¦£'}
                   </Button>
                 </div>
 
@@ -635,7 +635,7 @@ export function PublicSyllabusPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge enumName="AcademicDocumentType" value={activeDoc.type} />
                     <span className="text-sm text-muted-foreground tabular-nums">
-                      {'কার্যকর শিক্ষাবর্ষ: ২০২৬'}
+                      {'à¦•à¦¾à¦°à§à¦¯à¦•à¦° à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·: à§¨à§¦à§¨à§¬'}
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-bold text-foreground leading-snug">
@@ -671,10 +671,10 @@ export function PublicSyllabusPage() {
                 {/* Footer Authorization Line */}
                 <div className="pt-5 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-muted-foreground">
                   <span>
-                    {'অনুমোদনক্রমে: প্রধান শিক্ষক, ভোজেশ্বর উচ্চ বিদ্যালয়'}
+                    {'à¦…à¦¨à§à¦®à§‹à¦¦à¦¨à¦•à§à¦°à¦®à§‡: à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•, à¦­à§‹à¦œà§‡à¦¶à§à¦¬à¦° à¦‰à¦šà§à¦š à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼'}
                   </span>
                   <Link href="/academics/classes" className="font-semibold text-primary hover:underline no-print">
-                    {'শ্রেণিভিত্তিক বিষয় ও পাঠ্যবই দেখুন →'}
+                    {'à¦¶à§à¦°à§‡à¦£à¦¿à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦¬à¦¿à¦·à¦¯à¦¼ à¦“ à¦ªà¦¾à¦ à§à¦¯à¦¬à¦‡ à¦¦à§‡à¦–à§à¦¨ â†’'}
                   </Link>
                 </div>
               </Card>
@@ -687,18 +687,18 @@ export function PublicSyllabusPage() {
       <Modal
         open={Boolean(previewFile)}
         onClose={() => setPreviewFile(null)}
-        title={previewFile?.title ?? 'সিলেবাস প্রিভিউ'}
+        title={previewFile?.title ?? 'à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰'}
         maxWidth="max-w-4xl"
       >
         {previewFile && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border text-sm text-muted-foreground">
-              <span className="font-mono text-sm">{previewFile.fileName} · {previewFile.fileSize}</span>
+              <span className="font-mono text-sm">{previewFile.fileName} Â· {previewFile.fileSize}</span>
               {previewFile.fileUrl && (
                 <a href={previewFile.fileUrl} download={previewFile.fileName}>
                   <Button variant="primary" size="sm">
                     <Download className="w-4 h-4" />
-                    {'ডাউনলোড করুন'}
+                    {'à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦•à¦°à§à¦¨'}
                   </Button>
                 </a>
               )}
@@ -725,7 +725,7 @@ export function PublicSyllabusPage() {
   );
 }
 
-/* ────────────────────────────────────────────────────────────────────────── *
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ *
  * 6. Weekly Class Routines (`/academics/routines`)
- * ────────────────────────────────────────────────────────────────────────── */
+ * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
