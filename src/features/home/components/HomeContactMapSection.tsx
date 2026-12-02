@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import type { ContactInformation } from '@/src/types/entities';
 import { SchoolCampusMap } from '@/src/components/shared/SchoolCampusMap';
 import { Button } from '@/src/components/ui/primitives';
@@ -38,23 +38,11 @@ export function HomeContactMapSection({
                 {'যোগাযোগ ও বিদ্যালয় অবস্থান'}
               </h2>
               <p className="text-base text-muted-foreground mt-1.5 leading-relaxed">
-                {'ভর্তি, পরীক্ষার ফলাফল, সনদপত্র বা যেকোনো একাডেমিক প্রয়োজনে অফিস চলাকালীন সময়ে সরাসরি বিদ্যালয় অফিসে যোগাযোগ করুন।'}
+                {'ভর্তি, পরীক্ষার ফলাফল, সনদপত্র বা যেকোনো একাডেমিক প্রয়োজনে সরাসরি বিদ্যালয় অফিসে যোগাযোগ করুন।'}
               </p>
             </div>
 
             <dl className="space-y-3 pt-1 text-sm">
-              <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <div>
-                  <dt className="font-semibold text-foreground">
-                    {'অফিস সময়'}
-                  </dt>
-                  <dd className="text-muted-foreground mt-0.5">
-                    {'রবিবার – বৃহস্পতিবার, সকাল ১০:০০ – বিকাল ৪:০০ (শুক্র ও শনিবার ছুটি)'}
-                  </dd>
-                </div>
-              </div>
-
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <div>
@@ -93,7 +81,7 @@ export function HomeContactMapSection({
           <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-border">
             <Link href="/contact">
               <Button variant="primary">
-                <span>{'যোগাযোগ ও বার্তা পাঠান'}</span>
+                <span>{'যোগাযোগের তথ্য দেখুন'}</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>

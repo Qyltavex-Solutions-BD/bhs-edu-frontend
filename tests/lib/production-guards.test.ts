@@ -107,10 +107,18 @@ test('Item 3: Public detail pages distinguish 404 from non-404 API/network error
 test('Item 4 & 5: PublicContactPage has no form/toast and handles Loading, Error+Retry, Empty, and Success', () => {
   const src = readSrc('src/features/community/components/PublicContactPage.tsx');
   assert.equal(/<form\b|handleSubmit|toast\.|বার্তা পাঠান/.test(src), false);
+  assert.equal(/officeHours|অফিস সময়/.test(src), false);
   assert.match(src, /<LoadingSkeleton/);
   assert.match(src, /<ErrorState/);
   assert.match(src, /onRetry=\{refetch\}/);
   assert.match(src, /যোগাযোগের তথ্য এখনো দেওয়া হয়নি/);
+
+  const homeContact = readSrc('src/features/home/components/HomeContactMapSection.tsx');
+  assert.equal(/যোগাযোগ ও বার্তা পাঠান|officeHours|অফিস সময়/.test(homeContact), false);
+  assert.match(homeContact, /যোগাযোগের তথ্য দেখুন/);
+
+  const faq = readSrc('src/components/public/PublicFaqView.tsx');
+  assert.equal(/অনলাইনে বার্তা পাঠান|officeHours|অফিস সময়/.test(faq), false);
 });
 
 test('Item 5: PublicLayout, PublicFaqView, and PublicTeacherDetailPage supplementary queries handle failures', () => {

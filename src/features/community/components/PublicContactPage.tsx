@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { useGetPublicWebsiteLayoutQuery } from '@/src/store/api';
 import {
   EmptyState,
@@ -40,9 +40,7 @@ export function PublicContactPage() {
   const phone = contact?.phone || profile?.phone || '';
   const email = contact?.email || profile?.email || '';
   const mapUrl = contact?.mapUrl || '';
-  const officeHours = (contact as { officeHours?: string | null } | null)?.officeHours || '';
-
-  const hasAnyContact = Boolean(address || phone || email || mapUrl || officeHours);
+  const hasAnyContact = Boolean(address || phone || email || mapUrl);
 
   if (!hasAnyContact) {
     return (
@@ -79,12 +77,6 @@ export function PublicContactPage() {
             <p className="flex items-center gap-2.5 text-base text-muted-foreground">
               <Mail className="w-4 h-4 text-primary shrink-0" />
               <span>{email}</span>
-            </p>
-          )}
-          {officeHours && (
-            <p className="flex items-start gap-2.5 text-sm text-muted-foreground pt-3 border-t border-border">
-              <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <span>{officeHours}</span>
             </p>
           )}
           {mapUrl && (

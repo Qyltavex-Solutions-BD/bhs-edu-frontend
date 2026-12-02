@@ -9,7 +9,6 @@ import {
   BookOpen,
   Calendar,
   ChevronDown,
-  Clock,
   FileText,
   GraduationCap,
   HelpCircle,
@@ -225,21 +224,6 @@ const FAQ_ITEMS: FaqItem[] = [
       'ছাড়পত্র (Transfer Certificate), অধ্যয়ন প্রত্যয়নপত্র বা এসএসসি প্রশংসাপত্রের জন্য অভিভাবকের স্বাক্ষরসহ প্রধান শিক্ষক বরাবর নির্ধারিত ফরমে আবেদন করতে হয়। বিদ্যালয়ের সকল বকেয়া ও গ্রন্থাগারের বই পরিশোধ সাপেক্ষে সাধারণত ২–৩ কর্মদিবসের মধ্যে সনদপত্র প্রদান করা হয়।',
     answerEn:
       'Submit an application signed by the guardian addressed to the Headteacher. Subject to clearance of school dues and library books, certificates are generally issued within 2–3 working days.',
-  },
-  {
-    id: 'faq-aca-3',
-    category: 'academics',
-    questionBn: 'বিদ্যালয়ের শ্রেণি কার্যক্রম ও অফিসের সময়সূচি কী?',
-    questionEn: 'What are the school class timings and office hours?',
-    answerBn:
-      'বিদ্যালয়ের নিয়মিত ক্লাস ও অফিস কার্যক্রম রবিবার থেকে বৃহস্পতিবার সকাল ১০:০০ ঘটিকা থেকে বিকাল ৪:০০ ঘটিকা পর্যন্ত পরিচালিত হয়। শুক্রবার, শনিবার এবং সরকারি ঘোষিত ছুটির দিনগুলোতে বিদ্যালয় বন্ধ থাকে।',
-    answerEn:
-      'Regular classes and office operations run Sunday through Thursday from 10:00 AM to 4:00 PM. The school remains closed on Fridays, Saturdays, and government-declared public holidays.',
-    action: {
-      labelBn: 'বার্ষিক একাডেমিক ক্যালেন্ডার দেখুন',
-      labelEn: 'View Academic Calendar',
-      to: '/academics/academic-calendar',
-    },
   },
   {
     id: 'faq-aca-4',
@@ -588,7 +572,7 @@ export function PublicFaqView() {
                 {'আপনার প্রশ্নটি এখানে নেই?'}
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {'অফিস চলাকালীন সময়ে সরাসরি কল করুন অথবা অনলাইনে বার্তা পাঠান — আমাদের অফিস সহায়ক দ্রুত উত্তর দেবেন।'}
+                {'প্রয়োজনে বিদ্যালয়ের অফিসিয়াল ফোন নম্বরে সরাসরি যোগাযোগ করুন।'}
               </p>
             </div>
 
@@ -612,12 +596,6 @@ export function PublicFaqView() {
               )}
               {!layoutLoading && !layoutError && (
                 <>
-                  <p className="flex items-start gap-2.5 text-muted-foreground">
-                    <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>
-                      {'রবিবার – বৃহস্পতিবার, সকাল ১০:০০ – বিকাল ৪:০০'}
-                    </span>
-                  </p>
                   {db?.contactInfo?.phone && (
                     <a
                       href={`tel:${db.contactInfo.phone.replace(/\s+/g, '')}`}

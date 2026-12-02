@@ -1,13 +1,13 @@
 # BHS Frontend: ব্যাকএন্ড, ফলব্যাক ও মক ডেটা অডিট
 
-অডিট ও আপডেট তারিখ: ১ ডিসেম্বর ২০২৬  
+অডিট ও আপডেট তারিখ: ২ ডিসেম্বর ২০২৬
 অ্যাপ্লিকেশন: `bhs-frontend`
 
 ## সারসংক্ষেপ
 
 পাবলিক ওয়েবসাইটের প্রয়োজনীয় ফিচারগুলো লাইভ ব্যাকএন্ড API-তে যুক্ত করা হয়েছে এবং স্টুডেন্ট পোর্টাল (`/student/*`) সম্পূর্ণভাবে রিমুভ করা হয়েছে (বর্তমানে ৪টি পোর্টাল সক্রিয়: **Admin**, **Accountant**, **Teacher**, **Parent**)।
 
-মূল ৭টি নির্দেশিত আইটেমের implementation সম্পন্ন হয়েছে। পুনরায় source-level audit-এ Contact form সত্যিই অপসারিত পাওয়া গেছে। তবে Contact-সংক্রান্ত দুটি ছোট অসঙ্গতি এবং shared backend test failure এখনো বাকি; সেগুলো নিচে আলাদাভাবে উল্লেখ করা হয়েছে।
+মূল ৭টি নির্দেশিত আইটেমের implementation সম্পন্ন হয়েছে। পুনরায় source-level audit-এ Contact form অপসারণ, homepage wording এবং unsupported office-hours fallback—সব ঠিক পাওয়া গেছে। Shared backend-এর Bengali health response assertion ও e2e cleanup-ও ঠিক করা হয়েছে।
 
 ---
 
@@ -31,9 +31,9 @@
 - [x] বর্তমানে `PublicContactPage`-এ শুধু ব্যাকএন্ড থেকে পাওয়া অফিসিয়াল তথ্য (ঠিকানা, ফোন, ইমেইল ও ম্যাপ) দেখানো হয় এবং Loading, API/Network Error + Retry, Empty (`"যোগাযোগের তথ্য এখনো দেওয়া হয়নি"`) ও Success স্টেট রাখা হয়েছে।
 - *(দ্রষ্টব্য: Contact form ইচ্ছাকৃতভাবে সরানো হয়েছে; এর জন্য কোনো ব্যাকএন্ড এন্ডপয়েন্ট বা টেবিল তৈরি করা হবে না।)*
 
-### Contact অংশে এখনো বাকি ছোট কাজ
-- [ ] `src/features/home/components/HomeContactMapSection.tsx`-এর button text এখনো `"যোগাযোগ ও বার্তা পাঠান"`; কিন্তু destination `/contact`-এ কোনো form নেই। বিভ্রান্তি এড়াতে এটি `"যোগাযোগের তথ্য দেখুন"` করা দরকার।
-- [ ] Frontend-এ optional `officeHours` পড়ার code আছে, কিন্তু `ContactInformation` TypeScript interface এবং `edu-backend/prisma/schema/website-content.prisma`-এর `ContactInformation` model-এ fieldটি নেই। Office hours দেখাতে চাইলে backend schema/API/admin form-এ field যোগ করতে হবে; প্রয়োজন না হলে frontend-এর dead read সরাতে হবে।
+### Contact অংশের সর্বশেষ সংশোধন
+- [x] `src/features/home/components/HomeContactMapSection.tsx`-এর button text `"যোগাযোগের তথ্য দেখুন"` করা হয়েছে; form থাকার বিভ্রান্তিকর ইঙ্গিত আর নেই।
+- [x] Backend schema-তে `officeHours` field না থাকায় `PublicContactPage.tsx`-এর unsupported read/UI, homepage ও FAQ-এর hardcoded office schedule সরানো হয়েছে। FAQ-এর nonexistent online-message নির্দেশনাও সরানো হয়েছে। Address, phone, email ও map live backend data থেকেই আসে।
 
 ### ৫. Layout, FAQ ও সাপ্লিমেন্টারি কুয়েরি এরর হ্যান্ডলিং
 - [x] `PublicLayout` (`src/components/layout/PublicLayout.tsx`): লেআউট/নোটিশ কুয়েরি ফেইল করলে নীরব না থেকে দৃশ্যমান degraded-mode সতর্কবার্তা ও Retry বাটন দেখায়।
@@ -58,4 +58,4 @@
 
 ## শেয়ার্ড ব্যাকএন্ড (`edu-backend`) অবস্থা
 - `npx nest build`: **পাস** (`exit code 0`)
-- [ ] `npm test -- --runInBand`: ৩টি suite-এর মধ্যে ১টি পাস, ২টি ফেল—`test/app.e2e-spec.ts`-এ generated Prisma `./enums` module পাওয়া যায়নি এবং `test/notices.e2e-spec.ts`-এ generated Notice types/enum অনুপস্থিত। এটি Contact form-এর সঙ্গে সম্পর্কিত নয়, তবে repository সম্পূর্ণ green নয়।
+- [x] `npm test -- --runInBand`: endpoint-এর সঠিক Bengali response `"সার্ভার চালু আছে..."` অনুযায়ী e2e assertion update এবং `app.close()` cleanup যোগ করা হয়েছে। ফল: ২টি suite pass, ১টি intentionally skip; ০ fail। Controller unit testও pass এবং Jest স্বাভাবিকভাবে exit করে।
