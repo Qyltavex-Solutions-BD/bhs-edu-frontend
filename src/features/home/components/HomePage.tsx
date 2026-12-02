@@ -9,6 +9,7 @@ import type { Notice } from '@/src/types/entities';
 
 import { HomeHeroSection } from './HomeHeroSection';
 import { HomeNoticeSection } from './HomeNoticeSection';
+import { HomeWhyStudySection } from './HomeWhyStudySection';
 import { HomeAdmissionBanner } from './HomeAdmissionBanner';
 import { HomeCampusLifeSection } from './HomeCampusLifeSection';
 import { HomeFacultySection } from './HomeFacultySection';
@@ -70,6 +71,8 @@ export function HomePage() {
           principalMsg={principalMsg}
           onPreviewNotice={setPreviewNotice}
         />
+
+        <HomeWhyStudySection schoolProfile={db.schoolProfile} />
 
         {db.admissionContent && (
           <HomeAdmissionBanner admissionContent={db.admissionContent} />
