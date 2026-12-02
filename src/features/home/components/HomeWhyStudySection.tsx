@@ -71,16 +71,16 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
         numEn: '02',
         tagBn: 'দক্ষ শিক্ষকমণ্ডলী',
         tagEn: 'Expert Faculty',
-        shortBn: 'দক্ষ শিক্ষকমণ্ডলী • ২০+ শিক্ষক',
-        shortEn: 'Expert Faculty • 20+ Teachers',
-        titleBn: 'বিষয়ভিত্তিক অভিজ্ঞ শিক্ষক ও নিবিড় মূল্যায়ন',
-        titleEn: 'Subject-Specialist Faculty & Continuous Mentoring',
-        descBn: 'স্নাতকোত্তর ও বিএড প্রশিক্ষণপ্রাপ্ত শিক্ষকদের প্রত্যক্ষ তত্ত্বাবধান, সাপ্তাহিক মূল্যায়ন এবং পিছিয়ে পড়া শিক্ষার্থীদের বিশেষ যত্নে মেধা বিকাশ।',
-        descEn: 'Master’s & B.Ed certified teachers providing active guidance, weekly tests, and tailored attention for every student.',
+        shortBn: 'শিক্ষকমণ্ডলী • বিষয়ভিত্তিক পরিচিতি',
+        shortEn: 'Faculty • Subject-wise Profiles',
+        titleBn: 'শিক্ষকমণ্ডলী ও বিষয়ভিত্তিক শিক্ষা',
+        titleEn: 'Faculty & Subject-based Learning',
+        descBn: 'বিদ্যালয়ের শিক্ষক পরিচিতি এবং বিষয়ভিত্তিক একাডেমিক তথ্য ওয়েবসাইটে সুসংগঠিতভাবে দেখার সুযোগ রয়েছে।',
+        descEn: 'Teacher profiles and subject-based academic information are presented clearly on the school website.',
         metrics: [
-          { valBn: '২০+ জন', valEn: '20+', labelBn: 'প্রশিক্ষিত শিক্ষক', labelEn: 'Faculty Members' },
-          { valBn: 'সাপ্তাহিক', valEn: 'Weekly', labelBn: 'শ্রেণি মূল্যায়ন', labelEn: 'Evaluations' },
-          { valBn: 'বিশেষ যত্ন', valEn: 'Remedial', labelBn: 'দুর্বল শিক্ষার্থীদের', labelEn: 'Student Care' },
+          { valBn: 'বিষয়ভিত্তিক', valEn: 'Subject-wise', labelBn: 'শিক্ষক পরিচিতি', labelEn: 'Faculty Profiles' },
+          { valBn: 'জাতীয়', valEn: 'National', labelBn: 'শিক্ষাক্রম', labelEn: 'Curriculum' },
+          { valBn: 'মাধ্যমিক', valEn: 'Secondary', labelBn: 'শিক্ষা পর্যায়', labelEn: 'Education Level' },
         ],
         icon: GraduationCap,
         link: '/about/teachers',
@@ -96,38 +96,38 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
         shortEn: 'Buildings, Land, Classrooms & Labs',
         titleBn: 'ভবন, জমি, শ্রেণিকক্ষ, ল্যাব ও গ্রন্থাগার',
         titleEn: 'Campus Land, Buildings, Classrooms, Labs & Library',
-        descBn: '৩.৮৫ একরের সুপরিসর সবুজ ক্যাম্পাসে রয়েছে ৪টি পাকা ভবন, ১৮টি আধুনিক শ্রেণিকক্ষ, উন্নত বিজ্ঞান ও আইসিটি ল্যাব এবং ৩,৫০০+ বইয়ের লাইব্রেরি।',
-        descEn: 'Spacious 3.85-acre campus equipped with 4 pucca buildings, 18 modern classrooms, well-equipped science & computer labs, and 3,500+ library books.',
+        descBn: 'বিদ্যালয়ের ভবন, শ্রেণিকক্ষ, পাঠাগার, বিজ্ঞান ও আইসিটি সুবিধাসহ প্রাতিষ্ঠানিক অবকাঠামোর তথ্য নির্ধারিত পরিচিতি পাতায় উপস্থাপিত।',
+        descEn: 'Institutional information about buildings, classrooms, library, science and ICT facilities is presented on the facilities page.',
         metrics: [
-          { valBn: '১৮টি শ্রেণিকক্ষ', valEn: '18 Classrooms', labelBn: 'আধুনিক শ্রেণিকক্ষ', labelEn: 'Classrooms' },
-          { valBn: '৪টি পাকা ভবন', valEn: '4 Buildings', labelBn: '৩.৮৫ একর ক্যাম্পাস', labelEn: '3.85 Acre Campus' },
-          { valBn: '৪টি ল্যাব ও লাইব্রেরি', valEn: '4 Labs & Library', labelBn: '৩,৫০০+ বইয়ের সংগ্রহ', labelEn: '3,500+ Books' },
+          { valBn: 'শ্রেণিকক্ষ', valEn: 'Classrooms', labelBn: 'শিক্ষার পরিবেশ', labelEn: 'Learning Spaces' },
+          { valBn: 'পাঠাগার', valEn: 'Library', labelBn: 'পাঠ সহায়তা', labelEn: 'Reading Support' },
+          { valBn: 'বিজ্ঞান ও ICT', valEn: 'Science & ICT', labelBn: 'ব্যবহারিক শিক্ষা', labelEn: 'Practical Learning' },
         ],
         icon: Building2,
-        link: '/about/facilities',
+        link: '/academics',
         ctaBn: 'ক্যাম্পাস পরিকাঠামো',
         ctaEn: 'View Facilities',
       },
       {
         num: '০৪',
         numEn: '04',
-        tagBn: 'ডিজিটাল নিরাপত্তা',
-        tagEn: 'Digital Security',
-        shortBn: 'ডিজিটাল নিরাপত্তা • RFID স্মার্ট',
-        shortEn: 'Digital Security • RFID Attendance',
-        titleBn: 'RFID হাজিরা, SMS ও অভিভাবক পোর্টাল',
-        titleEn: 'RFID Gate Attendance, Instant SMS & Parent Portal',
-        descBn: 'প্রবেশ ও প্রস্থানে স্বয়ংক্রিয় অভিভাবক এসএমএস, রিয়েল-টাইম অনলাইন ফলাফল এবং সার্বক্ষণিক সিসিটিভি নিয়ন্ত্রিত শতভাগ নিরাপদ ক্যাম্পাস।',
-        descEn: 'Instant entry/exit notifications to parents via SMS, live online report cards, and 24/7 CCTV surveillance.',
+        tagBn: 'ডিজিটাল তথ্যসেবা',
+        tagEn: 'Digital Information',
+        shortBn: 'ডিজিটাল তথ্যসেবা • সহজ প্রবেশাধিকার',
+        shortEn: 'Digital Information • Easy Access',
+        titleBn: 'নোটিশ, ভর্তি ও একাডেমিক তথ্য এক জায়গায়',
+        titleEn: 'Notices, Admission & Academic Information',
+        descBn: 'বিদ্যালয়ের ওয়েবসাইটে নোটিশ, ভর্তি নির্দেশনা, শিক্ষক পরিচিতি, একাডেমিক তথ্য এবং প্রকাশিত ফলাফল-সংক্রান্ত সেবা সহজে পাওয়া যায়।',
+        descEn: 'The website provides convenient access to notices, admission guidance, teacher profiles, academic information, and published result services.',
         metrics: [
-          { valBn: 'RFID', valEn: 'RFID', labelBn: 'স্বয়ংক্রিয় হাজিরা', labelEn: 'Gate Attendance' },
-          { valBn: 'তাৎক্ষণিক', valEn: 'Instant', labelBn: 'অভিভাবক SMS', labelEn: 'Parent SMS' },
-          { valBn: 'সার্বক্ষণিক', valEn: '24/7', labelBn: 'সিসিটিভি নিরাপত্তা', labelEn: 'CCTV Security' },
+          { valBn: 'নোটিশ', valEn: 'Notices', labelBn: 'প্রকাশিত তথ্য', labelEn: 'Updates' },
+          { valBn: 'ভর্তি', valEn: 'Admission', labelBn: 'আবেদন নির্দেশনা', labelEn: 'Guidance' },
+          { valBn: 'ফলাফল', valEn: 'Results', labelBn: 'অনলাইন অনুসন্ধান', labelEn: 'Online Search' },
         ],
         icon: ShieldCheck,
         link: '/about/facilities',
-        ctaBn: 'নিরাপত্তা ব্যবস্থা',
-        ctaEn: 'Security System',
+        ctaBn: 'একাডেমিক তথ্য',
+        ctaEn: 'Academic Information',
       },
     ];
   }, [estYear, yearsSinceEst, eiin, 'bn']);
@@ -138,48 +138,48 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
         id: 1,
         stepBn: '১',
         stepEn: '1',
-        titleBn: '১. গেটে কার্ড স্ক্যান',
-        titleEn: '1. Gate Card Scan',
+        titleBn: '১. RFID কার্ড স্ক্যান',
+        titleEn: '1. RFID Card Scan',
         subtitleBn: 'প্রবেশ ও প্রস্থান',
         subtitleEn: 'Entry & Exit',
-        noteBn: 'শিক্ষার্থী বিদ্যালয় গেটে RFID স্মার্ট আইডি কার্ড স্ক্যান করলেই মুহূর্তের মধ্যে ডিজিটাল হাজিরা নথিভুক্ত হয়।',
-        noteEn: 'When students tap their RFID ID card at the entry gate, attendance is instantly logged.',
+        noteBn: 'শিক্ষার্থীর RFID স্মার্ট কার্ড স্ক্যান হলে সিস্টেম কার্ড ও শিক্ষার্থীর পরিচয় যাচাই করে প্রবেশ বা প্রস্থানের তথ্য গ্রহণ করে।',
+        noteEn: 'When an RFID card is scanned, the system validates the card and student identity before accepting the entry or exit event.',
         icon: ScanLine,
       },
       {
         id: 2,
         stepBn: '২',
         stepEn: '2',
-        titleBn: '২. স্বয়ংক্রিয় হাজিরা',
-        titleEn: '2. Auto Server Sync',
+        titleBn: '২. ডিজিটাল হাজিরা রেকর্ড',
+        titleEn: '2. Digital Attendance Record',
         subtitleBn: 'সিস্টেমে নথিভুক্ত',
-        subtitleEn: 'Database Logged',
-        noteBn: 'হাজিরা স্বয়ংক্রিয়ভাবে সেন্ট্রাল সার্ভারে জমা হয় — খাতা-কলমের বিলম্ব বা ভুলের কোনো সুযোগ নেই।',
-        noteEn: 'Attendance records are stored digitally in real-time, eliminating manual registry errors.',
+        subtitleEn: 'Recorded in the System',
+        noteBn: 'যাচাইকৃত স্ক্যান থেকে তারিখ, সময় ও প্রবেশ/প্রস্থানের ধরন অনুযায়ী ডিজিটাল হাজিরা রেকর্ড তৈরি হয়।',
+        noteEn: 'A verified scan creates a digital attendance record with its date, time, and entry or exit type.',
         icon: Cpu,
       },
       {
         id: 3,
         stepBn: '৩',
         stepEn: '3',
-        titleBn: '৩. তাৎক্ষণিক SMS',
-        titleEn: '3. Instant Parent SMS',
-        subtitleBn: 'অভিভাবকের মোবাইলে',
-        subtitleEn: 'To Mobile Phone',
-        noteBn: 'সঙ্গে সঙ্গেই অভিভাবকের মোবাইলে বাংলা SMS চলে যায় — সন্তান নিরাপদে বিদ্যালয়ে পৌঁছেছে কি না নিশ্চিত হওয়া যায়।',
-        noteEn: 'An automated SMS is sent directly to the guardian’s registered mobile phone ensuring complete peace of mind.',
+        titleBn: '৩. অভিভাবক SMS আপডেট',
+        titleEn: '3. Guardian SMS Update',
+        subtitleBn: 'নিবন্ধিত মোবাইল নম্বরে',
+        subtitleEn: 'To the Registered Number',
+        noteBn: 'সংশ্লিষ্ট SMS সেটিং সক্রিয় থাকলে হাজিরা, অনুপস্থিতি বা দেরির তথ্য নিবন্ধিত অভিভাবকের মোবাইল নম্বরে পাঠানোর প্রক্রিয়া চালু হয়।',
+        noteEn: 'When the relevant SMS setting is enabled, attendance, absence, or late-arrival information is sent to the registered guardian number.',
         icon: Smartphone,
       },
       {
         id: 4,
         stepBn: '৪',
         stepEn: '4',
-        titleBn: '৪. পোর্টালে ফলাফল',
-        titleEn: '4. Portal & Live Results',
-        subtitleBn: 'অনলাইন ফলাফল ও নোটিশ',
-        subtitleEn: 'Reports & Notices',
-        noteBn: 'অভিভাবক পোর্টালে ঘরে বসেই উপস্থিতি পরিসংখ্যান, পরীক্ষার ফলাফল ও নোটিশ দেখা যায়, আর পুরো ক্যাম্পাস সার্বক্ষণিক সিসিটিভি নিয়ন্ত্রিত।',
-        noteEn: 'Parents can log in to the portal to track attendance history, test marks, and institutional announcements.',
+        titleBn: '৪. পোর্টালে উপস্থিতির তথ্য',
+        titleEn: '4. Attendance in the Portal',
+        subtitleBn: 'রেকর্ড ও পর্যবেক্ষণ',
+        subtitleEn: 'Records & Monitoring',
+        noteBn: 'অনুমোদিত ব্যবহারকারী পোর্টাল থেকে শিক্ষার্থীর উপস্থিতির ইতিহাস ও সংশ্লিষ্ট রেকর্ড পর্যবেক্ষণ করতে পারেন।',
+        noteEn: 'Authorized users can review a student’s attendance history and related records from the portal.',
         icon: FileCheck,
       },
     ];
@@ -209,7 +209,7 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
             {' পড়বেন?'}
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
-            {'ঐতিহ্যবাহী বিদ্যাপীঠ হিসেবে ভোজেশ্বর উচ্চ বিদ্যালয় আধুনিক প্রযুক্তি, মানসম্মত সাধারণ শিক্ষা, সমৃদ্ধ বিজ্ঞানাগার এবং সুশৃঙ্খল নৈতিকতার এক অনন্য কেন্দ্র।'}
+            {'ঢাকা শিক্ষা বোর্ডের তালিকাভুক্ত এই মাধ্যমিক বিদ্যালয়ের প্রাতিষ্ঠানিক পরিচয়, একাডেমিক তথ্য এবং শিক্ষার্থীসেবা সহজভাবে জানুন।'}
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -237,7 +237,7 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
           <div className="relative rounded-2xl overflow-hidden border border-border/80 bg-surface shadow-xs group flex-1 min-h-[360px] sm:min-h-[420px] flex flex-col justify-between p-6 sm:p-7">
             <img
               src={getCampusPhoto('digital-classroom').src}
-              alt={'ভোজেশ্বর উচ্চ বিদ্যালয় ক্যাম্পাস ও স্মার্ট শ্রেণিকক্ষ'}
+              alt={'বিদ্যালয়ের শিক্ষাবিষয়ক প্রতীকী উপস্থাপনা'}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
@@ -245,11 +245,11 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
             <div className="relative z-10 flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface/95 dark:bg-surface-muted/95 backdrop-blur-md text-foreground text-sm font-bold border border-border/80 shadow-xs">
                 <Sparkles className="w-4 h-4 text-accent" />
-                <span>{'মূল ক্যাম্পাস · স্মার্ট শ্রেণিকক্ষ'}</span>
+                <span>{'প্রতিষ্ঠিত ১৯৭৮ · EIIN ১১৩৫৮৭'}</span>
               </span>
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface/95 dark:bg-surface-muted/95 backdrop-blur-md text-foreground text-sm font-bold border border-border/80 shadow-xs">
                 <ShieldCheck className="w-4 h-4 text-primary" />
-                <span>{'নিরাপদ ক্যাম্পাস · RFID হাজিরা'}</span>
+                <span>{'ঢাকা শিক্ষা বোর্ড · মাধ্যমিক বিদ্যালয়'}</span>
               </span>
             </div>
 
@@ -258,7 +258,7 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
                 {schoolProfile.name}
               </h3>
               <p className="text-sm sm:text-base text-white/95 line-clamp-2 leading-relaxed font-medium">
-                {'ভোজেশ্বর, নড়িয়া, শরীয়তপুরের সুপরিসর ক্যাম্পাস, সবুজ খেলার মাঠ ও আধুনিক শিক্ষার অনন্য সমন্বয়।'}
+                {'ভোজেশ্বর, নড়িয়া, শরীয়তপুর · সরকারি শিক্ষা-সংক্রান্ত নথিতে তালিকাভুক্ত প্রতিষ্ঠান।'}
               </p>
             </div>
           </div>
@@ -351,7 +351,7 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
         </div>
       </div>
 
-      {/* Digital Security: RFID Gate Attendance & Notification Flow */}
+      {/* Digital attendance workflow */}
       <div
         onMouseEnter={() => setIsRfidPaused(true)}
         onMouseLeave={() => setIsRfidPaused(false)}
@@ -361,17 +361,17 @@ export function HomeWhyStudySection({ schoolProfile }: HomeWhyStudySectionProps)
           <div>
             <span className="inline-flex items-center gap-2 text-primary font-bold text-sm sm:text-base tracking-wide">
               <span className="w-6 h-0.5 rounded-full bg-accent" />
-              {'ডিজিটাল নিরাপত্তা ও উপস্থিতি ট্র্যাকিং'}
+              {'ডিজিটাল হাজিরা ও অভিভাবক সংযোগ'}
             </span>
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight mt-1.5">
-              {'স্কুলে ঢোকা থেকে ফলাফল — প্রতিটি ধাপে স্বয়ংক্রিয় খবর'}
+              {'কার্ড স্ক্যান থেকে পোর্টাল—ডিজিটাল হাজিরার সম্পূর্ণ প্রক্রিয়া'}
             </h3>
             <p className="text-sm sm:text-base text-foreground/80 mt-1 max-w-2xl leading-relaxed">
-              {'RFID গেট হাজিরা কীভাবে কাজ করে দেখুন। স্বয়ংক্রিয়ভাবে একটির পর একটি ধাপ প্রদর্শিত হচ্ছে, যেকোনো ধাপে ক্লিকও করতে পারেন।'}
+              {'RFID-ভিত্তিক হাজিরা ব্যবস্থায় একটি স্ক্যান কীভাবে যাচাই, রেকর্ড, SMS এবং পোর্টাল পর্যবেক্ষণের ধাপে এগোয় তা দেখুন।'}
             </p>
           </div>
           <div className="shrink-0 text-sm font-semibold text-foreground/80">
-            {'সার্বক্ষণিক সিসিটিভি নিয়ন্ত্রিত ক্যাম্পাস'}
+            {'সেটিংস-নিয়ন্ত্রিত RFID ও SMS workflow'}
           </div>
         </div>
 
